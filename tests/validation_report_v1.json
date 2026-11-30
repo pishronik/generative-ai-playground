@@ -1,0 +1,306 @@
+{
+  "timestamp": "2026-11-30T18:46:12.012Z",
+  "passed": [
+    "Analytical score s_t(x) matches central finite-difference gradient of log p_t(x) across 105 states including t=0 (max L2 err = 8.04e-9)",
+    "Discrete schedule parameters exact for N = 10",
+    "Discrete schedule parameters exact for N = 20",
+    "Discrete schedule parameters exact for N = 50",
+    "Discrete schedule parameters exact for N = 100",
+    "Discrete schedule parameters exact for N = 250",
+    "Discrete schedule parameters exact for N = 500",
+    "Discrete schedule parameters exact for N = 1000",
+    "Undefined or NaN eta defaults cleanly to 0.0 with finite coordinates matching eta = 0.0",
+    "DDPM and DDIM inject zero noise on final step i = 1 -> 0",
+    "Reverse-Time SDE maintains nonzero Euler-Maruyama innovation sqrt(10h)*Z_1 on the final step i = 1 -> 0",
+    "Reverse-Time SDE positive generation-time drift equals b_SDE(x,t) = 5x + 10 s_t(x)",
+    "Probability Flow ODE velocity equals v_ODE(x,t) = 5x + 5 s_t(x) (exact factor of 1/2 on score correction)",
+    "Heun RK2 solver evaluates Stage 1 at (X_i, t_i) and Stage 2 at (X_tilde, t_{i-1}) with 2 NFE and zero noise",
+    "Deterministic DDIM (eta=0), PF-ODE (Euler), and PF-ODE (Heun) are strictly invariant to reverseSeed",
+    "Stochastic DDPM and Reverse-Time SDE preserve initial particles X_N while changing trajectories when reverseSeed changes",
+    "All synchronized solvers (DDPM, DDIM, Reverse SDE, PF-ODE Euler, PF-ODE Heun) share identical initial particles X_N",
+    "DDPM and DDIM (eta = 1) coincide numerically across all steps (max diff = 2.60e-14)",
+    "Finite-step deterministic DDIM (eta=0), PF-ODE Euler, and PF-ODE Heun produce distinct trajectories at N=100 (max diffs: DDIM-Heun=0.2827, Euler-Heun=0.3970)",
+    "Stationary N(0, I_2) benchmark: exact score is s_t(x) = -x and PF-ODE velocity is identically 0",
+    "Stationary N(0, I_2) benchmark: PF-ODE particles remain stationary (disp = 0.0) and Reverse SDE OU process preserves unit variance (Var = 0.971)",
+    "Analytical ODE convergence benchmark: Euler exhibits 1st-order ratio (2.00x) and Heun exhibits 2nd-order ratio (3.90x)",
+    "Both Prior N(0, I_2) and Exact p_1 initialization modes produce valid finite trajectories at N=100 and N=250 for Reverse SDE and PF-ODE",
+    "At terminal state t = 0 (i = 0), stepTelemetry[0].injectedNoiseStd reports 0.0 upcoming transition noise while preserving lastStepInjectedStd = sqrt(10h)",
+    "Zero NaN or Infinity coordinates across all 5 diffusion solvers (DDPM, DDIM, Reverse SDE, Euler ODE, Heun ODE) and N in {10..1000}",
+    "Reverse SDE and PF-ODE (Heun) empirical moments converge toward analytical target V(0)=2.9425 as N increases from 10 to 250",
+    "Flow Matching analytical marginal p_tau matches exact standard Gaussian N(0, I_2) at tau=0 (q_0=1) and exact target GMM p_data at tau=1 (q_1=sigma_0^2=0.0625)",
+    "Flow Matching posterior responsibilities r_k(y, tau) are finite, non-negative, and sum to 1.0 across K in {2,4,8}, tau in [0,1], and representative points",
+    "Flow Matching analytical endpoint velocities satisfy v_0(y) = -y and v_1(y) = y for centered symmetric mixtures K in {2,4,8} (max err = 6.28e-16)",
+    "Conditional Flow Matching and Marginal FM ODE share identical initial particles Z at tau=0, are seed-reproducible and strictly invariant to reverseSeed, and produce distinct final particle mappings",
+    "Flow Matching Euler (1 VFE/step) and Heun RK2 (2 VFE/step, evaluating at tau_g and tau_{g+1}) updates and VFE accounting are exact",
+    "Single-Gaussian Flow Matching benchmark across tau in {0.25, 0.5, 0.75, 1.0}: Euler exhibits 1st-order ratio (1.99x) and Heun exhibits 2nd-order ratio (3.95x, max err at N=100 = 8.67e-5)",
+    "Independent N(0,I_2) -> N(0,I_2) FM benchmark: q_{0.5} = 0.5 and ODE trajectory contracts to z/sqrt(2) at tau=0.5 (Heun err=6.63e-5) before expanding back to z at tau=1 (Heun err=1.69e-6)",
+    "Zero NaN or Infinity coordinates across Flow Matching Conditional, FM ODE (Euler), and FM ODE (Heun) for all N in {10..1000}",
+    "Flow Matching ODE (Heun, N=250) accurately recovers analytical target moments (proxy mode std = 0.2482, avg coord var = 2.9239 vs target 2.9425)",
+    "Switching from exact_p1 diffusion initialization to Flow Matching guarantees N(0, I_2) initial particles for all FM views and FM-vs-VP comparisons while preserving exact_p1 for diffusion-only views",
+    "Resampling Conditional FM data endpoints (fmDataSeed) updates conditional paths while keeping initial Gaussian particles Z and Marginal FM-ODE trajectories strictly invariant"
+  ],
+  "failed": [],
+  "quantitativeStepSweep": [
+    {
+      "N": 10,
+      "numParticles": 1000,
+      "ddpmWithinStd": 0.6116,
+      "ddpmCoordVar": 1.726,
+      "ddimWithinStd": 0.5731,
+      "ddimCoordVar": 1.8323
+    },
+    {
+      "N": 20,
+      "numParticles": 1000,
+      "ddpmWithinStd": 0.4054,
+      "ddpmCoordVar": 2.3913,
+      "ddimWithinStd": 0.3839,
+      "ddimCoordVar": 2.4726
+    },
+    {
+      "N": 50,
+      "numParticles": 1000,
+      "ddpmWithinStd": 0.259,
+      "ddpmCoordVar": 2.7346,
+      "ddimWithinStd": 0.2614,
+      "ddimCoordVar": 2.7684
+    },
+    {
+      "N": 100,
+      "numParticles": 1000,
+      "ddpmWithinStd": 0.2153,
+      "ddpmCoordVar": 2.845,
+      "ddimWithinStd": 0.2122,
+      "ddimCoordVar": 2.8444
+    },
+    {
+      "N": 250,
+      "numParticles": 1000,
+      "ddpmWithinStd": 0.1982,
+      "ddpmCoordVar": 2.8821,
+      "ddimWithinStd": 0.2049,
+      "ddimCoordVar": 2.8855
+    },
+    {
+      "N": 500,
+      "numParticles": 1000,
+      "ddpmWithinStd": 0.2104,
+      "ddpmCoordVar": 2.9132,
+      "ddimWithinStd": 0.2172,
+      "ddimCoordVar": 2.9009
+    },
+    {
+      "N": 1000,
+      "numParticles": 400,
+      "ddpmWithinStd": 0.2257,
+      "ddpmCoordVar": 2.9642,
+      "ddimWithinStd": 0.2282,
+      "ddimCoordVar": 2.9139
+    }
+  ],
+  "continuousSolverStepSweep": [
+    {
+      "N": 10,
+      "numParticles": 1000,
+      "sdeWithinStd": 0.786,
+      "sdeCoordVar": 2.5023,
+      "sdeOutOfBounds": 6,
+      "eulerWithinStd": 0.6762,
+      "eulerCoordVar": 2.1326,
+      "eulerOutOfBounds": 0,
+      "heunWithinStd": 1.4637,
+      "heunCoordVar": 8.1238,
+      "heunOutOfBounds": 220
+    },
+    {
+      "N": 20,
+      "numParticles": 1000,
+      "sdeWithinStd": 0.6361,
+      "sdeCoordVar": 2.8042,
+      "sdeOutOfBounds": 1,
+      "eulerWithinStd": 0.5293,
+      "eulerCoordVar": 2.5531,
+      "eulerOutOfBounds": 0,
+      "heunWithinStd": 0.3685,
+      "heunCoordVar": 3.4644,
+      "heunOutOfBounds": 0
+    },
+    {
+      "N": 50,
+      "numParticles": 1000,
+      "sdeWithinStd": 0.467,
+      "sdeCoordVar": 2.9035,
+      "sdeOutOfBounds": 0,
+      "eulerWithinStd": 0.3953,
+      "eulerCoordVar": 2.8033,
+      "eulerOutOfBounds": 0,
+      "heunWithinStd": 0.1528,
+      "heunCoordVar": 2.9294,
+      "heunOutOfBounds": 0
+    },
+    {
+      "N": 100,
+      "numParticles": 1000,
+      "sdeWithinStd": 0.3846,
+      "sdeCoordVar": 2.9224,
+      "sdeOutOfBounds": 0,
+      "eulerWithinStd": 0.3291,
+      "eulerCoordVar": 2.8708,
+      "eulerOutOfBounds": 0,
+      "heunWithinStd": 0.2258,
+      "heunCoordVar": 2.919,
+      "heunOutOfBounds": 0
+    },
+    {
+      "N": 250,
+      "numParticles": 1000,
+      "sdeWithinStd": 0.3052,
+      "sdeCoordVar": 2.8983,
+      "sdeOutOfBounds": 0,
+      "eulerWithinStd": 0.2808,
+      "eulerCoordVar": 2.9047,
+      "eulerOutOfBounds": 0,
+      "heunWithinStd": 0.2453,
+      "heunCoordVar": 2.9228,
+      "heunOutOfBounds": 0
+    },
+    {
+      "N": 500,
+      "numParticles": 1000,
+      "sdeWithinStd": 0.2705,
+      "sdeCoordVar": 2.9222,
+      "sdeOutOfBounds": 0,
+      "eulerWithinStd": 0.2642,
+      "eulerCoordVar": 2.9147,
+      "eulerOutOfBounds": 0,
+      "heunWithinStd": 0.2476,
+      "heunCoordVar": 2.9236,
+      "heunOutOfBounds": 0
+    },
+    {
+      "N": 1000,
+      "numParticles": 400,
+      "sdeWithinStd": 0.2626,
+      "sdeCoordVar": 2.9833,
+      "sdeOutOfBounds": 0,
+      "eulerWithinStd": 0.256,
+      "eulerCoordVar": 2.9234,
+      "eulerOutOfBounds": 0,
+      "heunWithinStd": 0.2481,
+      "heunCoordVar": 2.9277,
+      "heunOutOfBounds": 0
+    }
+  ],
+  "flowMatchingStepSweep": [
+    {
+      "N": 10,
+      "numParticles": 1000,
+      "fmEulerWithinStd": 0.2582,
+      "fmEulerCoordVar": 2.7081,
+      "fmEulerOutOfBounds": 0,
+      "fmHeunWithinStd": 0.2548,
+      "fmHeunCoordVar": 2.9258,
+      "fmHeunOutOfBounds": 0
+    },
+    {
+      "N": 20,
+      "numParticles": 1000,
+      "fmEulerWithinStd": 0.2499,
+      "fmEulerCoordVar": 2.8119,
+      "fmEulerOutOfBounds": 0,
+      "fmHeunWithinStd": 0.2503,
+      "fmHeunCoordVar": 2.924,
+      "fmHeunOutOfBounds": 0
+    },
+    {
+      "N": 50,
+      "numParticles": 1000,
+      "fmEulerWithinStd": 0.248,
+      "fmEulerCoordVar": 2.878,
+      "fmEulerOutOfBounds": 0,
+      "fmHeunWithinStd": 0.2486,
+      "fmHeunCoordVar": 2.9239,
+      "fmHeunOutOfBounds": 0
+    },
+    {
+      "N": 100,
+      "numParticles": 1000,
+      "fmEulerWithinStd": 0.2479,
+      "fmEulerCoordVar": 2.9008,
+      "fmEulerOutOfBounds": 0,
+      "fmHeunWithinStd": 0.2483,
+      "fmHeunCoordVar": 2.9239,
+      "fmHeunOutOfBounds": 0
+    },
+    {
+      "N": 250,
+      "numParticles": 1000,
+      "fmEulerWithinStd": 0.248,
+      "fmEulerCoordVar": 2.9146,
+      "fmEulerOutOfBounds": 0,
+      "fmHeunWithinStd": 0.2482,
+      "fmHeunCoordVar": 2.9239,
+      "fmHeunOutOfBounds": 0
+    },
+    {
+      "N": 500,
+      "numParticles": 1000,
+      "fmEulerWithinStd": 0.2481,
+      "fmEulerCoordVar": 2.9193,
+      "fmEulerOutOfBounds": 0,
+      "fmHeunWithinStd": 0.2482,
+      "fmHeunCoordVar": 2.9239,
+      "fmHeunOutOfBounds": 0
+    },
+    {
+      "N": 1000,
+      "numParticles": 400,
+      "fmEulerWithinStd": 0.2482,
+      "fmEulerCoordVar": 2.9255,
+      "fmEulerOutOfBounds": 0,
+      "fmHeunWithinStd": 0.2482,
+      "fmHeunCoordVar": 2.9278,
+      "fmHeunOutOfBounds": 0
+    }
+  ],
+  "initializationComparisonAtN100": {
+    "numSteps": 100,
+    "priorSdeVar": 2.9224,
+    "exactP1SdeVar": 2.9224,
+    "priorOdeVar": 2.919,
+    "exactP1OdeVar": 2.9251
+  },
+  "initializationComparisonAtN250": {
+    "numSteps": 250,
+    "priorSdeVar": 2.8983,
+    "exactP1SdeVar": 2.8974,
+    "priorOdeVar": 2.9228,
+    "exactP1OdeVar": 2.9292
+  },
+  "stationaryGaussianBenchmark": {
+    "odeMaxParticleDisplacement": 0,
+    "sdeFinalAvgCoordVariance": 0.971
+  },
+  "odeConvergenceBenchmark": {
+    "eulerErr50": 0.02028663626124947,
+    "eulerErr100": 0.010125886012320274,
+    "eulerOrderRatio": 2.003,
+    "heunErr50": 2.4040840766659246e-05,
+    "heunErr100": 6.165263992197189e-06,
+    "heunOrderRatio": 3.899
+  },
+  "fmSingleGaussianBenchmark": {
+    "eulerMaxErrN100": 0.015407653383060166,
+    "eulerMaxErrN200": 0.007737195537343083,
+    "eulerOrderRatio": 1.991,
+    "heunMaxErrN100": 8.668340522321242e-05,
+    "heunMaxErrN200": 2.19339778908756e-05,
+    "heunOrderRatio": 3.952
+  },
+  "fmUnitGaussianContractionBenchmark": {
+    "qAtHalf": 0.5,
+    "theoreticalScaleAtHalf": 0.707107,
+    "heunErrAtHalfN100": 6.632642211414561e-05,
+    "heunErrAtOneN100": 1.689693961219308e-06
+  }
+}

@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generative AI Playground — Mathematical Foundations of Generative Models</title>
+  <!-- Bundled Local KaTeX Stylesheet (Offline-Ready Relative Path) -->
+  <link rel="stylesheet" href="vendor/katex/katex.min.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Top Application Header & Modular Curriculum Navigation -->
+  <header class="app-header">
+    <div class="header-top-row">
+      <div class="brand-group">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+            <circle cx="14" cy="14" r="11" stroke="currentColor" stroke-width="1.75" stroke-dasharray="3 3" opacity="0.55" />
+            <circle cx="14" cy="5.5" r="2.6" fill="#38bdf8" />
+            <circle cx="22.5" cy="14" r="2.6" fill="#a78bfa" />
+            <circle cx="14" cy="22.5" r="2.6" fill="#fb7185" />
+            <circle cx="5.5" cy="14" r="2.6" fill="#34d399" />
+            <circle cx="14" cy="14" r="3.4" fill="currentColor" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1 class="brand-title">Generative AI Playground</h1>
+            <span class="course-pill">Mathematical Foundations of Generative AI</span>
+            <span class="version-pill" title="Release Version 1.0">v1.0</span>
+          </div>
+          <p class="brand-subtitle">
+            Hossein Pishro-Nik &bull; University of Massachusetts Amherst &bull; Diffusion Processes, Score-Based SDEs &amp; Flow Matching
+          </p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="header-guide-links" aria-label="Documentation Guides">
+          <a href="docs/Student_Guide.pdf" target="_blank" rel="noopener" class="btn-utility btn-guide-link" title="Open Student Guide PDF (Mathematical Foundations, Interactive Experiments &amp; Study Questions)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+            </svg>
+            <span>Student Guide (PDF)</span>
+          </a>
+          <a href="docs/Instructor_Guide.pdf" target="_blank" rel="noopener" class="btn-utility btn-guide-link" title="Open Instructor Guide PDF (15–20 Min &amp; 30–45 Min Classroom Lecture Sequences)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+            </svg>
+            <span>Instructor Guide</span>
+          </a>
+        </div>
+
+        <div class="shortcut-hint" title="Keyboard shortcuts: Space = Play/Pause, R = Reset, Left/Right = Step Time, P = Presentation Mode">
+          <span><kbd>Space</kbd> Play</span>
+          <span><kbd>R</kbd> Reset</span>
+          <span><kbd>←</kbd><kbd>→</kbd> Step</span>
+          <span><kbd>P</kbd> Present</span>
+        </div>
+
+        <button type="button" id="btn-theme-toggle" class="btn-utility" title="Switch between Dark Lab and Classroom Light Projector themes">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"></circle>
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+          </svg>
+          <span id="theme-toggle-label">Light Projector</span>
+        </button>
+
+        <button type="button" id="btn-presentation-mode" class="btn-utility btn-presentation" aria-pressed="false" title="Toggle Fullscreen Classroom Presentation Mode (Shortcut: P or F)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+          </svg>
+          <span id="presentation-mode-label">Presentation Mode</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 6-Module Navigation Bar -->
+    <nav class="module-nav" aria-label="Course Modules">
+      <div id="module-nav-list" class="module-nav-list">
+        <!-- Populated dynamically by js/app.js from GAI.modules.registry -->
+      </div>
+    </nav>
+  </header>
+
+  <!-- ========================================================================
+       WORKSPACE 1: MODULE 01 FORWARD DIFFUSION
+       ======================================================================== -->
+  <main id="workspace-forward-diffusion" class="playground-main">
+    <div class="workspace-grid">
+      <!-- Left / Center Primary Visualization Column -->
+      <section class="viz-column" aria-label="Forward Diffusion Visualization">
+        <div class="canvas-card">
+          <!-- Canvas Top Overlay Header -->
+          <div class="canvas-header-bar">
+            <div class="canvas-title-block">
+              <div class="canvas-title-line">
+                <span class="module-tag">MODULE 01</span>
+                <h2 class="canvas-heading">
+                  Variance-Preserving Forward Diffusion Marginal <span data-latex="p_t(x_t)"></span>
+                </h2>
+              </div>
+              <div id="live-equation-substitution" class="live-equation-pill" aria-label="Live forward diffusion equation">
+                <!-- Populated dynamically via GAI.viz.math.renderDynamicLatex -->
+              </div>
+            </div>
+
+            <div class="canvas-status-right">
+              <span id="diffusion-regime-badge" class="regime-badge regime-clean"></span>
+              <div class="variance-diagnostics" title="Analytical per-component standard deviation σ_t vs empirical average coordinate variance Var(x_t)">
+                <span id="marginal-std-readout" class="diag-chip"></span>
+                <span id="empirical-var-readout" class="diag-chip"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Large Interactive 2D Scatter Canvas -->
+          <div class="canvas-stage-wrapper">
+            <canvas id="scatter-canvas" aria-label="2D particle scatter plot of forward diffusion"></canvas>
+
+            <!-- Floating Legend overlay inside canvas corner -->
+            <div class="canvas-Overlay-legend">
+              <div class="legend-item">
+                <span class="legend-swatch swatch-particle"></span>
+                <span>Coupled sample <span data-latex="x_t^{(i)}"></span></span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-swatch swatch-contour"></span>
+                <span>Component <span data-latex="1\sigma / 2\sigma"></span> contour (per-mode, not mixture level set)</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-swatch swatch-prior"></span>
+                <span>Reference prior <span data-latex="\mathcal{N}(0, I_2)"></span> (<span data-latex="1\sigma / 2\sigma"></span>)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Particle Inspector Footer Bar -->
+          <div id="particle-inspector-bar" class="particle-inspector-bar">
+            <!-- Populated dynamically via KaTeX in forward_diffusion.js -->
+          </div>
+        </div>
+
+        <!-- Live Numerical Telemetry Strip (5 Required Metrics) -->
+        <div class="telemetry-grid" aria-label="Live Mathematical Quantities">
+          <div class="telemetry-card">
+            <div class="telemetry-label">
+              <span>Time</span>
+              <span class="telemetry-symbol" data-latex="t \in [0, 1]"></span>
+            </div>
+            <div id="metric-t" class="telemetry-value">0.000</div>
+            <div class="telemetry-sub">Continuous diffusion time</div>
+          </div>
+
+          <div class="telemetry-card">
+            <div class="telemetry-label">
+              <span>Signal Retention</span>
+              <span class="telemetry-symbol" data-latex="\bar{\alpha}(t) = e^{-10t}"></span>
+            </div>
+            <div id="metric-alphabar" class="telemetry-value">1.0000</div>
+            <div class="telemetry-sub">Cumulative variance weight</div>
+          </div>
+
+          <div class="telemetry-card telemetry-signal">
+            <div class="telemetry-label">
+              <span>Signal Coefficient</span>
+              <span class="telemetry-symbol" data-latex="\sqrt{\bar{\alpha}(t)} = e^{-5t}"></span>
+            </div>
+            <div id="metric-signal" class="telemetry-value">1.0000</div>
+            <div class="telemetry-sub">Mean contraction factor on \(x_0\)</div>
+          </div>
+
+          <div class="telemetry-card telemetry-noise">
+            <div class="telemetry-label">
+              <span>Noise Coefficient</span>
+              <span class="telemetry-symbol" data-latex="\sqrt{1 - \bar{\alpha}(t)}"></span>
+            </div>
+            <div id="metric-noise" class="telemetry-value">0.0000</div>
+            <div class="telemetry-sub">Std. deviation of added Gaussian \(\varepsilon\)</div>
+          </div>
+
+          <div class="telemetry-card telemetry-snr">
+            <div class="telemetry-label">
+              <span>Schedule SNR</span>
+              <span class="telemetry-symbol" data-latex="\operatorname{SNR}(t) = \frac{\bar{\alpha}(t)}{1 - \bar{\alpha}(t)}"></span>
+            </div>
+            <div id="metric-snr" class="telemetry-value">∞</div>
+            <div id="metric-snr-sub" class="telemetry-sub">+∞ dB (noiseless data)</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Simulation Controls & Schedule Plot -->
+      <aside class="controls-column" aria-label="Simulation Controls">
+        <!-- Card 1: Time Evolution & Playback Controls -->
+        <div class="control-card">
+          <div class="card-header">
+            <h3 class="card-title">Temporal Evolution &amp; Playback</h3>
+            <span class="card-badge" data-latex="\bar{\alpha}(t) = \exp(-10t)"></span>
+          </div>
+
+          <!-- Play / Pause / Reset Row -->
+          <div class="playback-button-row">
+            <button type="button" id="btn-play-pause" class="btn-primary-action">
+              <svg id="icon-play" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+              <svg id="icon-pause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+                <rect x="6" y="4" width="4" height="16"></rect>
+                <rect x="14" y="4" width="4" height="16"></rect>
+              </svg>
+              <span id="label-play-pause">Play</span>
+            </button>
+
+            <button type="button" id="btn-reset" class="btn-secondary-action" title="Reset time to t = 0 (Shortcut: R)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                <path d="M3 3v5h5"></path>
+              </svg>
+              <span>Reset (<span data-latex="t = 0"></span>)</span>
+            </button>
+          </div>
+
+          <!-- Time Slider t in [0, 1] -->
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="time-slider" class="control-label">Diffusion Time <span data-latex="t"></span></label>
+              <span id="time-slider-value" class="control-readout-mono">0.000</span>
+            </div>
+            <input
+              type="range"
+              id="time-slider"
+              class="sci-slider"
+              min="0"
+              max="1"
+              step="0.001"
+              value="0"
+            />
+            <!-- Pedagogical time landmarks -->
+            <div class="preset-chips-row" aria-label="Time Bookmarks">
+              <button type="button" class="chip-btn active" data-preset-t="0.000" title="Initial clean Gaussian mixture p_0(x_0)">
+                <span data-latex="t = 0"></span>
+              </button>
+              <button type="button" class="chip-btn" data-preset-t="0.0693" title="Crossover point: alpha_bar(t) = 0.5, Schedule SNR = 1 (0 dB)">
+                <span data-latex="t \approx 0.069\ (\operatorname{SNR}=1)"></span>
+              </button>
+              <button type="button" class="chip-btn" data-preset-t="0.200" title="Mode-mixing regime: alpha_bar = exp(-2) ≈ 0.135">
+                <span data-latex="t = 0.20"></span>
+              </button>
+              <button type="button" class="chip-btn" data-preset-t="0.500" title="Noise-dominant regime: alpha_bar = exp(-5) ≈ 0.0067">
+                <span data-latex="t = 0.50"></span>
+              </button>
+              <button type="button" class="chip-btn" data-preset-t="1.000" title="Terminal marginal p_1(x_1) ≈ N(0, I_2) with alpha_bar(1) = exp(-10) ≈ 4.54e-5">
+                <span data-latex="t = 1.0"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Animation Speed Control -->
+          <div class="control-group">
+            <div class="control-label-row">
+              <span class="control-label">Animation Speed</span>
+            </div>
+            <div class="segmented-control" role="group" aria-label="Animation Speed">
+              <button type="button" class="seg-btn" data-speed="0.25" aria-pressed="false">0.25×</button>
+              <button type="button" class="seg-btn" data-speed="0.5" aria-pressed="false">0.5×</button>
+              <button type="button" class="seg-btn active" data-speed="1.0" aria-pressed="true">1×</button>
+              <button type="button" class="seg-btn" data-speed="2.0" aria-pressed="false">2×</button>
+              <button type="button" class="seg-btn" data-speed="4.0" aria-pressed="false">4×</button>
+            </div>
+          </div>
+
+          <!-- Interactive Continuous Schedule Chart -->
+          <div class="schedule-chart-box">
+            <div class="schedule-chart-header">
+              <span class="schedule-chart-title">Schedule Curves (scrub <span data-latex="t"></span>)</span>
+              <div class="schedule-mini-legend">
+                <span class="s-leg s-leg-ab" data-latex="\bar{\alpha}(t)"></span>
+                <span class="s-leg s-leg-sig" data-latex="\sqrt{\bar{\alpha}(t)}"></span>
+                <span class="s-leg s-leg-noi" data-latex="\sqrt{1-\bar{\alpha}(t)}"></span>
+              </div>
+            </div>
+            <div class="schedule-canvas-container">
+              <canvas id="schedule-canvas" aria-label="Schedule plot of alpha_bar, signal coefficient, and noise coefficient"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Data Distribution p_0(x_0) & Particle Ensemble -->
+        <div class="control-card">
+          <div class="card-header">
+            <h3 class="card-title">Data Distribution <span data-latex="p_0(x_0)"></span> &amp; Ensemble</h3>
+          </div>
+
+          <!-- Target Distribution Selection: 2, 4, or 8 Gaussian components -->
+          <div class="control-group">
+            <div class="control-label-row">
+              <span class="control-label">Mixture Components (<span data-latex="K"></span> on Circle)</span>
+              <span class="control-sub-hint" data-latex="R = 2.4,\ \sigma_0 = 0.25"></span>
+            </div>
+            <div class="segmented-control" role="group" aria-label="Target Distribution Components">
+              <button type="button" class="seg-btn" data-components="2" aria-pressed="false">2 Modes</button>
+              <button type="button" class="seg-btn" data-components="4" aria-pressed="false">4 Modes</button>
+              <button type="button" class="seg-btn active" data-components="8" aria-pressed="true">8 Modes</button>
+            </div>
+          </div>
+
+          <!-- Adjustable Number of Particles -->
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="particle-slider" class="control-label">Number of Particles (<span data-latex="N"></span>)</label>
+              <span id="particle-count-label" class="control-readout-mono">1,000</span>
+            </div>
+            <input
+              type="range"
+              id="particle-slider"
+              class="sci-slider"
+              min="100"
+              max="3000"
+              step="50"
+              value="1000"
+            />
+            <div class="slider-range-labels">
+              <span>100</span>
+              <span>1,000 (Default)</span>
+              <span>3,000</span>
+            </div>
+          </div>
+
+          <!-- Reproducible Random Seed -->
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="seed-input" class="control-label">Reproducible Random Seed</label>
+              <span class="control-sub-hint">Mulberry32 + Box-Muller</span>
+            </div>
+            <div class="seed-input-row">
+              <input
+                type="text"
+                id="seed-input"
+                class="sci-input"
+                value="42"
+                aria-label="Random seed"
+              />
+              <button type="button" id="btn-next-seed" class="btn-secondary-action" title="Increment seed for a fresh reproducible draw">
+                Next Seed
+              </button>
+            </div>
+          </div>
+
+          <!-- Visual Layer Toggles -->
+          <div class="control-group">
+            <div class="control-label-row">
+              <span class="control-label">Visualization Overlays</span>
+            </div>
+            <div class="checkbox-grid">
+              <label class="sci-checkbox">
+                <input type="checkbox" id="chk-color-modes" checked />
+                <span>Color by Mode <span data-latex="k"></span></span>
+              </label>
+              <label class="sci-checkbox">
+                <input type="checkbox" id="chk-contours" checked />
+                <span>Component Contours</span>
+              </label>
+              <label class="sci-checkbox">
+                <input type="checkbox" id="chk-ghost-x0" />
+                <span>Ghost Initial <span data-latex="x_0"></span></span>
+              </label>
+              <label class="sci-checkbox">
+                <input type="checkbox" id="chk-sample-trails" />
+                <span>Coupling Trails</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Bottom Mathematical Foundations & Pedagogical Notes Section -->
+    <section class="math-foundations-section" aria-label="Mathematical Foundations and Explanation">
+      <div class="math-section-header">
+        <div>
+          <span class="module-tag">MATHEMATICAL FOUNDATIONS</span>
+          <h2 class="math-section-title">Variance-Preserving Forward Diffusion &amp; Marginal Interpolation</h2>
+        </div>
+      </div>
+
+      <div class="math-cards-grid">
+        <!-- Panel 1: Exact Closed-Form Forward Marginal Kernel -->
+        <article class="math-card">
+          <h3 class="math-card-title">1. Closed-Form Transition Kernel &amp; Schedule</h3>
+          <p class="math-card-text">
+            Starting from an equally weighted 2D isotropic Gaussian mixture
+            \(p_0(x_0) = \frac{1}{K}\sum_{k=1}^{K} \mathcal{N}\!\left(x_0;\,\mu_k,\,\sigma_0^2 I_2\right)\)
+            with circular mode centers
+            \(\mu_k = R\bigl[\cos\frac{2\pi(k-1)}{K},\,\sin\frac{2\pi(k-1)}{K}\bigr]^\top\),
+            variance-preserving (VP) forward diffusion progressively corrupts each data sample \(x_0 \in \mathbb{R}^2\)
+            according to the Gaussian transition kernel:
+          </p>
+          <div
+            class="math-formula-block"
+            data-latex-display="q(x_t \mid x_0) = \mathcal{N}\!\left(x_t;\, \sqrt{\bar{\alpha}(t)}\,x_0,\, \left(1 - \bar{\alpha}(t)\right) I_2\right)"
+          ></div>
+          <p class="math-card-text">
+            By the reparameterization property of Gaussian random variables, any marginal sample \(x_t \sim q(x_t \mid x_0)\)
+            can be written directly in terms of \(x_0\) and standard normal noise \(\varepsilon \sim \mathcal{N}(0, I_2)\):
+          </p>
+          <div
+            class="math-formula-block formula-highlight"
+            data-latex-display="\begin{aligned} x_t &= \sqrt{\bar{\alpha}(t)}\,x_0 + \sqrt{1 - \bar{\alpha}(t)}\,\varepsilon \\ \bar{\alpha}(t) &= \exp(-10t), \quad t \in [0, 1] \end{aligned}"
+          ></div>
+          <p class="math-card-text">
+            Notice that the squared schedule coefficients sum to unity:
+            \(\left(\sqrt{\bar{\alpha}(t)}\right)^2 + \left(\sqrt{1 - \bar{\alpha}(t)}\right)^2 = \bar{\alpha}(t) + \left(1 - \bar{\alpha}(t)\right) = 1\).
+            At \(t = 0\), \(\bar{\alpha}(0) = 1\) so \(x_0\) is uncorrupted.
+            At \(t = 1\), \(\bar{\alpha}(1) = e^{-10} \approx 4.54 \times 10^{-5} > 0\),
+            so the terminal marginal \(p_1(x_1)\) closely <em>approximates</em> (rather than exactly equals) the standard normal prior \(\mathcal{N}(0, I_2)\).
+          </p>
+        </article>
+
+        <!-- Panel 2: Exact Analytical Marginals & SNR Phase Transition -->
+        <article class="math-card">
+          <h3 class="math-card-title">2. What the Demonstration Illustrates</h3>
+          <p class="math-card-text">
+            Because the convolution of two Gaussians is Gaussian, the marginal density
+            \(p_t(x_t) = \int_{\mathbb{R}^2} q(x_t \mid x_0)\,p_0(x_0)\,\mathrm{d}x_0\)
+            remains an exact \(K\)-component Gaussian mixture at every time \(t \in [0, 1]\):
+          </p>
+          <div
+            class="math-formula-block"
+            data-latex-display="\begin{aligned} p_t(x_t) &= \frac{1}{K}\sum_{k=1}^{K} \mathcal{N}\!\left(x_t;\, \mu_k(t),\, \sigma_t^2 I_2\right) \\ \mu_k(t) &= \sqrt{\bar{\alpha}(t)}\,\mu_k, \quad \sigma_t^2 = \bar{\alpha}(t)\sigma_0^2 + 1 - \bar{\alpha}(t) \end{aligned}"
+          ></div>
+          <ul class="math-bullet-list">
+            <li>
+              <strong>Radial Mode Contraction:</strong> Each component mean \(\mu_k(t) = \sqrt{\bar{\alpha}(t)}\,\mu_k = e^{-5t}\mu_k\)
+              contracts radially toward the origin. Note that the plotted \(1\sigma / 2\sigma\) circles depict individual component covariance contours of \(\mathcal{N}(\mu_k(t), \sigma_t^2 I_2)\), not isodensity level sets of the full mixture density \(p_t(x_t)\).
+            </li>
+            <li>
+              <strong>Variance Homogenization:</strong> Each component variance \(\sigma_t^2 = \bar{\alpha}(t)\sigma_0^2 + \left(1 - \bar{\alpha}(t)\right)\)
+              expands from \(\sigma_0^2 = 0.0625\) (\(\sigma_0 = 0.25\)) toward \(1.0\).
+            </li>
+            <li>
+              <strong>Conventional Schedule SNR Crossover:</strong> The conventional diffusion schedule ratio \(\operatorname{SNR}(t) = \frac{\bar{\alpha}(t)}{1 - \bar{\alpha}(t)}\)
+              passes through \(1\) (\(0\text{ dB}\)) at \(t^* = \frac{\ln 2}{10} \approx 0.0693\), marking the transition where inter-mode structure dissolves into an approximately unimodal Gaussian cloud.
+            </li>
+          </ul>
+        </article>
+
+        <!-- Panel 3: Coupled Marginal Paths vs. Forward SDE Sample Trajectories -->
+        <article class="math-card math-card-warning">
+          <h3 class="math-card-title">3. Coupled Marginal Interpolation vs. Forward SDE Trajectories</h3>
+          <p class="math-card-text">
+            <strong>Important Pedagogical Distinction:</strong> To provide a continuous visual representation of the evolving marginal distribution
+            \(p_t(x_t)\) as you move the time slider, this visualization draws and fixes a single realization pair
+            \(\left(x_0^{(i)}, \varepsilon^{(i)}\right)\) for each particle \(i \in \{1, \dots, N\}\) and evaluates:
+          </p>
+          <div
+            class="math-formula-block"
+            data-latex-display="t \longmapsto x_t^{(i)} = \sqrt{\bar{\alpha}(t)}\,x_0^{(i)} + \sqrt{1 - \bar{\alpha}(t)}\,\varepsilon^{(i)}"
+          ></div>
+          <p class="math-card-text">
+            While the cross-sectional ensemble \(\left\{x_t^{(i)}\right\}_{i=1}^{N}\) at any fixed \(t\)
+            is an <strong>exact independent sample from the true marginal \(p_t(x_t)\)</strong>,
+            the curve traced by an individual particle across \(t\) (which is smooth for \(t > 0\) and continuous at \(t = 0\), though not time-differentiable at \(t = 0^+\) since \(\frac{\mathrm{d}}{\mathrm{d}t}\sqrt{1 - e^{-10t}} \to \infty\)) is <strong>not</strong> a sample trajectory of the forward Itô SDE:
+          </p>
+          <div
+            class="math-formula-block"
+            data-latex-display="\mathrm{d}X_t = -\frac{1}{2}\beta(t)X_t\,\mathrm{d}t + \sqrt{\beta(t)}\,\mathrm{d}W_t, \qquad \beta(t) = 10"
+          ></div>
+          <p class="math-card-text">
+            True forward SDE trajectories inject fresh, independent Brownian increments \(\mathrm{d}W_t\) at every infinitesimal step and are nowhere differentiable.
+            Instead, the fixed-\(\left(x_0, \varepsilon\right)\) coupling paths shown here are deterministic reparameterization paths that share the exact same one-time marginals \(p_t(x_t)\).
+          </p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       WORKSPACE 2: MODULES 02, 03, 04 & 05 — DDPM, DDIM, REVERSE-TIME SDE,
+       PROBABILITY FLOW ODE & SYNCHRONIZED SIDE-BY-SIDE COMPARISONS
+       ======================================================================== -->
+  <main id="workspace-reverse-samplers" class="playground-main" hidden>
+    <div class="workspace-grid">
+      <!-- Left / Center Primary Visualization Column -->
+      <section class="viz-column" aria-label="Reverse Sampling and Differential Equation Visualization">
+        <div class="canvas-card">
+          <!-- Top View Mode Bar: 6 Individual Module Views + 8 Synchronized Side-by-Side Comparison Presets -->
+          <div class="canvas-header-bar rev-view-header-bar">
+            <div class="rev-view-switcher" role="group" aria-label="Individual Sampler View Mode">
+              <button type="button" class="rev-view-btn active" data-rev-view="ddpm" aria-pressed="true">
+                <span class="mod-num">02</span> DDPM
+              </button>
+              <button type="button" class="rev-view-btn" data-rev-view="ddim" aria-pressed="false">
+                <span class="mod-num">03</span> DDIM
+              </button>
+              <button type="button" class="rev-view-btn" data-rev-view="reverse-sde" aria-pressed="false">
+                <span class="mod-num">04</span> Reverse SDE
+              </button>
+              <button type="button" class="rev-view-btn" data-rev-view="pf-ode" aria-pressed="false">
+                <span class="mod-num">05</span> PF-ODE
+              </button>
+              <button type="button" class="rev-view-btn" data-rev-view="fm-conditional" aria-pressed="false" title="Conditional Flow Matching: Linear interpolation paths Y_tau = (1 - tau)Z + tau X between paired endpoints">
+                <span class="mod-num">06A</span> FM Conditional
+              </button>
+              <button type="button" class="rev-view-btn" data-rev-view="fm-ode" aria-pressed="false" title="Marginal Flow Matching ODE: dY_tau/dtau = v_tau(Y_tau) = E[X - Z | Y_tau] integrated from noise without paired target endpoints">
+                <span class="mod-num">06B</span> FM Marginal ODE
+              </button>
+              <button type="button" class="rev-view-btn rev-view-compare-tab" data-rev-view="compare" aria-pressed="false" style="display:none;">
+                Compare
+              </button>
+            </div>
+
+            <div class="rev-comparison-controls">
+              <label for="rev-comparison-select" class="rev-comp-label">Side-by-Side Pair:</label>
+              <select id="rev-comparison-select" class="sci-select" aria-label="Select Side-by-Side Comparison Pair">
+                <optgroup label="Module 06 • Flow Matching Comparisons">
+                  <option value="compare_fm_cond_vs_ode">1. Flow Matching: Conditional Path vs. Marginal ODE</option>
+                  <option value="compare_fm_vs_vp_ode">2. Flow Matching ODE vs. VP Probability Flow ODE</option>
+                  <option value="compare_fm_euler_vs_heun">3. Flow Matching ODE: Explicit Euler vs. Heun (RK2)</option>
+                </optgroup>
+                <optgroup label="Modules 02–05 • Diffusion SDE, ODE &amp; Discrete Samplers">
+                  <option value="compare_sde_ode">4. Reverse-Time SDE vs. Probability Flow ODE</option>
+                  <option value="compare_ddpm_sde">5. DDPM vs. Reverse-Time SDE</option>
+                  <option value="compare_ddim_ode">6. Deterministic DDIM (η=0) vs. Probability Flow ODE</option>
+                  <option value="compare_ode_euler_heun">7. PF-ODE: Explicit Euler vs. Heun (RK2)</option>
+                  <option value="compare_ddpm_ddim">8. DDPM vs. DDIM (Adjustable η)</option>
+                </optgroup>
+              </select>
+              <button type="button" id="btn-rev-quick-compare" class="btn-utility btn-compare-toggle">
+                Compare Side-by-Side
+              </button>
+            </div>
+          </div>
+
+          <!-- Dual / Single Stage Grid -->
+          <div id="rev-dual-stage" class="rev-stage-grid single-pane">
+            <!-- PANE 1 (LEFT / PRIMARY) -->
+            <div id="rev-pane-ddpm" class="rev-canvas-pane">
+              <div class="rev-pane-subheader">
+                <div class="rev-pane-top-line">
+                  <div class="rev-pane-title-group">
+                    <span id="rev-left-pane-tag" class="module-tag">MODULE 02 • DDPM</span>
+                    <span id="rev-left-pane-subtitle" class="rev-pane-subtitle">Stochastic Ancestral Chain</span>
+                  </div>
+                  <div class="rev-pane-chips">
+                    <span id="rev-left-pane-nfe" class="diag-chip">1 NFE/step</span>
+                    <span id="rev-ddpm-pane-diag" class="diag-chip"></span>
+                  </div>
+                </div>
+                <div id="rev-ddpm-header-formula" class="live-equation-pill rev-eq-pill"></div>
+              </div>
+
+              <div class="canvas-stage-wrapper rev-canvas-wrapper">
+                <canvas id="rev-ddpm-canvas" aria-label="Primary reverse sampler 2D scatter plot"></canvas>
+                <div class="canvas-Overlay-legend">
+                  <div class="legend-item">
+                    <span id="rev-left-legend-swatch" class="legend-swatch swatch-particle"></span>
+                    <span id="rev-left-legend-label">Sampler particle <span data-latex="X_i^{(m)}"></span></span>
+                  </div>
+                  <div class="legend-item">
+                    <span class="legend-swatch swatch-contour"></span>
+                    <span>Target component <span data-latex="1\sigma / 2\sigma"></span> contour</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- PANE 2 (RIGHT / SECONDARY IN SIDE-BY-SIDE COMPARISONS) -->
+            <div id="rev-pane-ddim" class="rev-canvas-pane" hidden>
+              <div class="rev-pane-subheader">
+                <div class="rev-pane-top-line">
+                  <div class="rev-pane-title-group">
+                    <span id="rev-right-pane-tag" class="module-tag tag-ddim">MODULE 03 • DDIM</span>
+                    <span id="rev-right-pane-subtitle" class="rev-pane-subtitle">Non-Markovian Process</span>
+                  </div>
+                  <div class="rev-pane-chips">
+                    <span id="rev-right-pane-nfe" class="diag-chip">1 NFE/step</span>
+                    <span id="rev-ddim-pane-diag" class="diag-chip"></span>
+                  </div>
+                </div>
+                <div id="rev-ddim-header-formula" class="live-equation-pill rev-eq-pill"></div>
+              </div>
+
+              <div class="canvas-stage-wrapper rev-canvas-wrapper">
+                <canvas id="rev-ddim-canvas" aria-label="Secondary reverse sampler 2D scatter plot"></canvas>
+                <div class="canvas-Overlay-legend">
+                  <div class="legend-item">
+                    <span id="rev-right-legend-swatch" class="legend-swatch swatch-particle swatch-ddim"></span>
+                    <span id="rev-right-legend-label">Sampler particle <span data-latex="X_i^{(m)}"></span></span>
+                  </div>
+                  <div class="legend-item">
+                    <span class="legend-swatch swatch-contour"></span>
+                    <span>Target component <span data-latex="1\sigma / 2\sigma"></span> contour</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Synchronized Particle Trajectory Inspector Bar -->
+          <div id="rev-particle-inspector-bar" class="particle-inspector-bar">
+            <!-- Populated dynamically via KaTeX in reverse_samplers.js -->
+          </div>
+        </div>
+
+        <!-- 5-Card Live Numerical Telemetry Strip for Reverse Sampling -->
+        <div class="telemetry-grid" aria-label="Reverse Sampling Telemetry">
+          <div class="telemetry-card">
+            <div class="telemetry-label">
+              <span>Integration Step</span>
+              <span id="rev-metric-step-symbol" class="telemetry-symbol" data-latex="i \in \{N, \dots, 0\}"></span>
+            </div>
+            <div id="rev-metric-step" class="telemetry-value">i = 100</div>
+            <div id="rev-metric-step-sub" class="telemetry-sub">0 of 100 steps (h = 0.0100)</div>
+          </div>
+
+          <div class="telemetry-card">
+            <div class="telemetry-label">
+              <span id="rev-metric-time-label">Diffusion Time</span>
+              <span id="rev-metric-time-symbol" class="telemetry-symbol" data-latex="t_i = i / N"></span>
+            </div>
+            <div id="rev-metric-time" class="telemetry-value">1.000</div>
+            <div id="rev-metric-alphabar-sub" class="telemetry-sub"></div>
+          </div>
+
+          <div class="telemetry-card telemetry-noise">
+            <div class="telemetry-label">
+              <span id="rev-metric-noise-label">Marginal Noise</span>
+              <span id="rev-metric-noise-symbol" class="telemetry-symbol" data-latex="\sqrt{1 - \bar{\alpha}_i}"></span>
+            </div>
+            <div id="rev-metric-noise-level" class="telemetry-value">1.0000</div>
+            <div id="rev-metric-noise-level-sub" class="telemetry-sub"></div>
+          </div>
+
+          <div class="telemetry-card telemetry-signal">
+            <div class="telemetry-label">
+              <span id="rev-metric-left-label">Primary Noise Std</span>
+              <span id="rev-metric-left-symbol" class="telemetry-symbol" data-latex="\sigma_{\text{step}}"></span>
+            </div>
+            <div id="rev-metric-ddpm-std" class="telemetry-value">0.3085</div>
+            <div id="rev-metric-left-sub" class="telemetry-sub">NFE: 0/100 evals/particle</div>
+          </div>
+
+          <div class="telemetry-card telemetry-snr">
+            <div class="telemetry-label">
+              <span id="rev-metric-right-label">Secondary Noise Std</span>
+              <span id="rev-metric-right-symbol" class="telemetry-symbol" data-latex="\sigma_{\text{step}}"></span>
+            </div>
+            <div id="rev-metric-ddim-std" class="telemetry-value">0.0000</div>
+            <div id="rev-metric-ddim-std-sub" class="telemetry-sub">NFE: 0/100 evals/particle</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Reverse Sampling & Differential Equation Controls -->
+      <aside class="controls-column" aria-label="Reverse Sampling Controls">
+        <!-- Card 1: Playback, Step Count N, PF-ODE Solver, & DDIM Stochasticity eta -->
+        <div class="control-card">
+          <div class="card-header">
+            <h3 class="card-title">Integration &amp; Solver Controls</h3>
+            <span class="card-badge" data-latex="h = t_i - t_{i-1} = 1/N"></span>
+          </div>
+
+          <!-- Play / Pause / Single-Step / Reset -->
+          <div class="rev-playback-row">
+            <button type="button" id="rev-btn-play-pause" class="btn-primary-action">
+              <svg id="rev-icon-play" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+              <svg id="rev-icon-pause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+                <rect x="6" y="4" width="4" height="16"></rect>
+                <rect x="14" y="4" width="4" height="16"></rect>
+              </svg>
+              <span id="rev-label-play-pause">Play Reverse Sampling</span>
+            </button>
+
+            <div class="rev-step-buttons-row">
+              <button type="button" id="rev-btn-step-back" class="btn-secondary-action" title="Step backward toward noise: i -> i + 1 (Left Arrow)">
+                <span>← Prev Step</span>
+              </button>
+              <button type="button" id="rev-btn-step-forward" class="btn-secondary-action" title="Perform single reverse update: i -> i - 1 (Right Arrow)">
+                <span>+1 Reverse Step →</span>
+              </button>
+              <button type="button" id="rev-btn-reset" class="btn-secondary-action" title="Reset to initial noise at t = 1, i = N (Shortcut: R)">
+                <span>Reset (<span data-latex="t=1"></span>)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Reverse-Time Trajectory Scrubbing Slider -->
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="rev-progress-slider" class="control-label">Reverse Progress</label>
+              <span id="rev-step-readout-mono" class="control-readout-mono">Step 0/100 • t = 1.000</span>
+            </div>
+            <input
+              type="range"
+              id="rev-progress-slider"
+              class="sci-slider"
+              min="0"
+              max="100"
+              step="1"
+              value="0"
+            />
+            <div class="slider-range-labels">
+              <span>Initial State (<span data-latex="i=N,\ t=1"></span>)</span>
+              <span>Final Output (<span data-latex="i=0,\ t=0"></span>)</span>
+            </div>
+          </div>
+
+          <!-- Integration Steps N in {10, 20, 50, 100, 250, 500, 1000} -->
+          <div class="control-group">
+            <div class="control-label-row">
+              <span class="control-label">Integration Steps (<span data-latex="N"></span>)</span>
+              <span class="control-sub-hint" data-latex="h = 1/N"></span>
+            </div>
+            <div class="segmented-control" role="group" aria-label="Number of Sampling Steps">
+              <button type="button" class="seg-btn" data-rev-steps="10" aria-pressed="false">10</button>
+              <button type="button" class="seg-btn" data-rev-steps="20" aria-pressed="false">20</button>
+              <button type="button" class="seg-btn" data-rev-steps="50" aria-pressed="false">50</button>
+              <button type="button" class="seg-btn active" data-rev-steps="100" aria-pressed="true">100</button>
+              <button type="button" class="seg-btn" data-rev-steps="250" aria-pressed="false">250</button>
+              <button type="button" class="seg-btn" data-rev-steps="500" aria-pressed="false">500</button>
+              <button type="button" class="seg-btn" data-rev-steps="1000" aria-pressed="false">1000</button>
+            </div>
+          </div>
+
+          <!-- Modules 05 & 06: ODE Numerical Solver Selector -->
+          <div class="control-group">
+            <div class="control-label-row">
+              <span class="control-label">ODE Numerical Solver (Modules 05 &amp; 06)</span>
+              <span class="control-sub-hint">Evals / step</span>
+            </div>
+            <div class="segmented-control" role="group" aria-label="ODE Numerical Solver">
+              <button type="button" class="seg-btn active" data-ode-solver="ode_heun" aria-pressed="true" title="Second-order Runge-Kutta (predictor-corrector): 2 score/velocity evaluations per step">
+                Heun (RK2 • 2 Evals)
+              </button>
+              <button type="button" class="seg-btn" data-ode-solver="ode_euler" aria-pressed="false" title="First-order Explicit Euler: 1 score/velocity evaluation per step">
+                Explicit Euler (1 Eval)
+              </button>
+            </div>
+          </div>
+
+          <!-- Module 03: DDIM Stochasticity Parameter eta in [0, 1] -->
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="rev-eta-slider" class="control-label">DDIM Stochasticity (<span data-latex="\eta \in [0, 1]"></span>)</label>
+              <span id="rev-eta-value-label" class="control-readout-mono">0.00</span>
+            </div>
+            <input
+              type="range"
+              id="rev-eta-slider"
+              class="sci-slider"
+              min="0"
+              max="1"
+              step="0.01"
+              value="0.00"
+            />
+            <div class="preset-chips-row">
+              <button type="button" class="chip-btn active" data-rev-eta="0.00" title="Deterministic DDIM: zero injected reverse noise">
+                <span data-latex="\eta = 0"></span> (Deterministic)
+              </button>
+              <button type="button" class="chip-btn" data-rev-eta="0.50" title="Intermediate stochasticity">
+                <span data-latex="\eta = 0.5"></span> (Intermediate)
+              </button>
+              <button type="button" class="chip-btn" data-rev-eta="1.00" title="Coincides with DDPM posterior-variance update on the same time grid">
+                <span data-latex="\eta = 1.0"></span> (= DDPM)
+              </button>
+            </div>
+          </div>
+
+          <!-- Animation Speed Control -->
+          <div class="control-group">
+            <div class="control-label-row">
+              <span class="control-label">Animation Speed</span>
+            </div>
+            <div class="segmented-control" role="group" aria-label="Reverse Animation Speed">
+              <button type="button" class="seg-btn" data-rev-speed="0.25" aria-pressed="false">0.25×</button>
+              <button type="button" class="seg-btn" data-rev-speed="0.5" aria-pressed="false">0.5×</button>
+              <button type="button" class="seg-btn active" data-rev-speed="1.0" aria-pressed="true">1×</button>
+              <button type="button" class="seg-btn" data-rev-speed="2.0" aria-pressed="false">2×</button>
+              <button type="button" class="seg-btn" data-rev-speed="4.0" aria-pressed="false">4×</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Prominent Teaching Features — Reverse Noise, Initialization Mode, Vector Fields & Diagnostics -->
+        <div class="control-card">
+          <div class="card-header">
+            <h3 class="card-title">Stochasticity, Vector Fields &amp; Marginals</h3>
+          </div>
+
+          <!-- Prominent Teaching Button: Resample Reverse Noise (Diffusion Views 02-05) -->
+          <div id="teaching-box-reverse-noise" class="teaching-highlight-box">
+            <button type="button" id="btn-resample-reverse-noise" class="btn-teaching-resample">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                <path d="M21 2v6h-6"></path>
+                <path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path>
+                <path d="M3 22v-6h6"></path>
+                <path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path>
+              </svg>
+              <span>Resample Reverse Noise (<span data-latex="Z_i"></span>)</span>
+            </button>
+            <p class="teaching-box-note">
+              Draws fresh step innovations <span data-latex="Z_i \sim \mathcal{N}(0, I_2)"></span> while keeping initial particles <span data-latex="X_N"></span> fixed.
+              <strong>Reverse SDE &amp; DDPM</strong> paths change; <strong>PF-ODE &amp; DDIM (<span data-latex="\eta=0"></span>)</strong> are strictly invariant.
+            </p>
+          </div>
+
+          <!-- Prominent Teaching Button: Resample Paired Data Endpoints (Flow Matching Views 06A/06B) -->
+          <div id="teaching-box-fm-endpoints" class="teaching-highlight-box" hidden>
+            <button type="button" id="btn-resample-fm-endpoints" class="btn-teaching-resample">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                <path d="M21 2v6h-6"></path>
+                <path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path>
+                <path d="M3 22v-6h6"></path>
+                <path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path>
+              </svg>
+              <span>Resample Paired Data Endpoints (<span data-latex="X"></span>)</span>
+            </button>
+            <p class="teaching-box-note">
+              Draws fresh target data endpoints <span data-latex="X^{(m)} \sim p_{\mathrm{data}}"></span> for Conditional FM while keeping initial Gaussian particles <span data-latex="Z^{(m)} \sim \mathcal{N}(0, I_2)"></span> fixed.
+              <strong>Conditional paths</strong> change; <strong>Marginal FM-ODE trajectories</strong> are strictly invariant.
+            </p>
+          </div>
+
+          <!-- Prominent Initialization Mode Toggle (Prior N(0,I_2) vs Exact p_1 for Diffusion; fixed to Prior N(0,I_2) for Flow Matching) -->
+          <div id="rev-init-mode-group" class="control-group">
+            <div class="control-label-row">
+              <span id="rev-init-mode-label" class="control-label">Terminal Initialization at <span data-latex="t = 1"></span></span>
+              <span id="rev-init-mode-hint" class="control-sub-hint">Marginal Equivalence</span>
+            </div>
+            <div class="segmented-control" role="group" aria-label="Initialization Distribution">
+              <button type="button" class="seg-btn active" data-rev-init-mode="prior" aria-pressed="true" title="Standard Gaussian prior N(0, I_2) (exact at tau=0 for Flow Matching; approximates p_1 at t=1 for VP Diffusion)">
+                Prior <span data-latex="\mathcal{N}(0, I_2)"></span>
+              </button>
+              <button type="button" id="btn-rev-init-exact-p1" class="seg-btn" data-rev-init-mode="exact_p1" aria-pressed="false" title="Exact analytical VP terminal marginal p_1(x_1) (available in diffusion-only views): ensures exact continuous-time VP-SDE and VP PF-ODE share identical theoretical marginals p_t">
+                Exact <span data-latex="p_1(x_1)"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Separate Seeds for Reverse Process / Conditional Data Endpoints and Initial Noise -->
+          <div class="dual-seed-grid">
+            <div id="rev-reverse-seed-group" class="control-group">
+              <label for="rev-seed-input" class="control-label">Reverse Seed (<span data-latex="Z_i"></span>)</label>
+              <input type="text" id="rev-seed-input" class="sci-input" value="2026" aria-label="Reverse process random seed" />
+            </div>
+            <div id="rev-fm-data-seed-group" class="control-group" hidden>
+              <label for="rev-fm-data-seed-input" class="control-label">Endpoint Seed (<span data-latex="X"></span>)</label>
+              <input type="text" id="rev-fm-data-seed-input" class="sci-input" value="3030" aria-label="Conditional Flow Matching data endpoint random seed" />
+            </div>
+            <div class="control-group">
+              <label id="rev-init-seed-label" for="rev-init-seed-input" class="control-label">Initial Seed (<span data-latex="X_N / Z"></span>)</label>
+              <div class="seed-input-row">
+                <input type="text" id="rev-init-seed-input" class="sci-input" value="101" aria-label="Initial noise random seed" />
+                <button type="button" id="btn-resample-init-noise" class="btn-secondary-action" title="Draw new initial Gaussian particles">
+                  New Init
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Target Mixture Components K in {2, 4, 8} & Particle Count M -->
+          <div class="control-group">
+            <div class="control-label-row">
+              <span class="control-label">Target Mixture (<span data-latex="K"></span>) &amp; Particles (<span data-latex="M"></span>)</span>
+              <span id="rev-particle-count-label" class="control-readout-mono">1,000</span>
+            </div>
+            <div class="segmented-control" role="group" aria-label="Reverse Target Distribution Components">
+              <button type="button" class="seg-btn" data-rev-components="2" aria-pressed="false">2 Modes</button>
+              <button type="button" class="seg-btn" data-rev-components="4" aria-pressed="false">4 Modes</button>
+              <button type="button" class="seg-btn active" data-rev-components="8" aria-pressed="true">8 Modes</button>
+            </div>
+            <input
+              type="range"
+              id="rev-particle-slider"
+              class="sci-slider"
+              min="100"
+              max="2500"
+              step="50"
+              value="1000"
+              aria-label="Number of Particles"
+            />
+          </div>
+
+          <!-- 5-Way Vector Field Selector (Off, Score s_t, SDE Drift b_SDE, ODE Velocity v_ODE, FM Velocity v_tau) -->
+          <div class="control-group">
+            <div class="control-label-row">
+              <span class="control-label">Vector Field Overlay (<span data-latex="\tau = 1 - t"></span>)</span>
+              <span class="control-sub-hint" data-latex="L \propto \tanh(\|F\|/8)"></span>
+            </div>
+            <div class="segmented-control vecfield-segmented" role="group" aria-label="Vector Field Overlay Selector">
+              <button type="button" class="seg-btn active" data-rev-vecfield="none" aria-pressed="true">Off</button>
+              <button type="button" class="seg-btn" data-rev-vecfield="score" aria-pressed="false" title="Stein score field s_t(x) = grad_x log p_t(x)">
+                Score <span data-latex="s_t"></span>
+              </button>
+              <button type="button" class="seg-btn" data-rev-vecfield="sde_drift" aria-pressed="false" title="Reverse-Time SDE drift in positive generation time: b_SDE(x,t) = 5x + 10 s_t(x)">
+                <span data-latex="b_{\mathrm{SDE}}"></span>
+              </button>
+              <button type="button" class="seg-btn" data-rev-vecfield="ode_velocity" aria-pressed="false" title="Probability Flow ODE velocity in positive generation time: v_ODE(x,t) = 5x + 5 s_t(x)">
+                <span data-latex="v_{\mathrm{ODE}}"></span>
+              </button>
+              <button type="button" class="seg-btn" data-rev-vecfield="fm_velocity" aria-pressed="false" title="Flow Matching marginal velocity v_tau(y) = E[X - Z | Y_tau = y]">
+                <span data-latex="v_{\tau}"></span> (FM)
+              </button>
+            </div>
+            <!-- Hidden checkbox alias for backward test compatibility -->
+            <input type="checkbox" id="rev-chk-score-field" hidden />
+          </div>
+
+          <!-- Visualization Overlays -->
+          <div class="control-group">
+            <div class="checkbox-grid">
+              <label class="sci-checkbox">
+                <input type="checkbox" id="rev-chk-trajectories" checked />
+                <span>Subset Trajectories</span>
+              </label>
+              <label class="sci-checkbox">
+                <input type="checkbox" id="rev-chk-contours" checked />
+                <span>Target Contours</span>
+              </label>
+              <label class="sci-checkbox checkbox-span-2" title="Overlays an independent Monte Carlo sample of M points drawn directly from the exact analytical marginal p_t(x) or p_tau(y) at the current time">
+                <input type="checkbox" id="rev-chk-analytical-ref" />
+                <span>Exact Analytical Marginal <span data-latex="p_t / p_\tau"></span> Sample (Amber Rings)</span>
+              </label>
+              <label class="sci-checkbox checkbox-span-2" title="Displays paired initial noise Z and target endpoint X reference markers in Conditional Flow Matching views">
+                <input type="checkbox" id="rev-chk-fm-endpoints" />
+                <span>Show Paired Endpoints (<span data-latex="Z, X"></span> in Conditional FM)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Interactive Time-Evolving Marginal Variance Diagnostic Plot -->
+          <div class="schedule-chart-box">
+            <div class="schedule-chart-header">
+              <span class="schedule-chart-title">Avg. Coord. Variance <span data-latex="V(t)"></span> vs. Time</span>
+              <div class="schedule-mini-legend">
+                <span class="s-leg s-leg-ab">Exact <span data-latex="V(t)"></span></span>
+                <span id="var-legend-left" class="s-leg s-leg-sig">Left</span>
+                <span id="var-legend-right" class="s-leg s-leg-ode">Right</span>
+              </div>
+            </div>
+            <div class="schedule-canvas-container">
+              <canvas id="rev-variance-canvas" aria-label="Diagnostic plot of analytical and empirical average coordinate variance vs time"></canvas>
+            </div>
+          </div>
+
+          <!-- Collapsible Quantitative Diagnostics Table -->
+          <details class="sci-details">
+            <summary class="sci-details-summary">Final-Time Quantitative Diagnostics (<span data-latex="t=0"></span>)</summary>
+            <div class="sci-details-body">
+              <!-- Hidden radio inputs kept synced for backward test compatibility -->
+              <div hidden>
+                <input type="radio" name="rev-init-mode" value="prior" checked />
+                <input type="radio" name="rev-init-mode" value="exact_p1" />
+              </div>
+
+              <div class="diag-table-wrapper">
+                <table class="sci-diag-table" aria-label="Target vs Generated Empirical Metrics at t=0">
+                  <thead>
+                    <tr>
+                      <th>Metric at <span data-latex="t=0"></span></th>
+                      <th>Target <span data-latex="p_0"></span></th>
+                      <th id="diag-col-left-header">DDPM</th>
+                      <th id="diag-col-right-header">DDIM</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td title="RMS spread around nearest mode center (Voronoi proxy assignment)">Proxy mode <span data-latex="\hat{\sigma}_{\text{within}}"></span></td>
+                      <td id="diag-target-spread">0.250</td>
+                      <td id="diag-ddpm-spread">—</td>
+                      <td id="diag-ddim-spread">—</td>
+                    </tr>
+                    <tr>
+                      <td title="Average coordinate variance 0.5*(Var(X_1) + Var(X_2)). Note: for K=2 the full covariance is anisotropic, while its average coordinate variance is still sigma_0^2 + R^2/2.">Avg. Coord. Var <span data-latex="\widehat{V}(0)"></span></td>
+                      <td id="diag-target-var">2.943</td>
+                      <td id="diag-ddpm-var">—</td>
+                      <td id="diag-ddim-var">—</td>
+                    </tr>
+                    <tr>
+                      <td>Global Mean <span data-latex="\|\hat{\mu}\|_2"></span></td>
+                      <td>0.000</td>
+                      <td id="diag-ddpm-mean">—</td>
+                      <td id="diag-ddim-mean">—</td>
+                    </tr>
+                    <tr>
+                      <td title="Max deviation of nearest-mode Voronoi proxy occupancy from 1/K">Proxy occ. max err</td>
+                      <td>0.0%</td>
+                      <td id="diag-ddpm-occ">—</td>
+                      <td id="diag-ddim-occ">—</td>
+                    </tr>
+                    <tr>
+                      <td>Score Evals / Particle</td>
+                      <td>—</td>
+                      <td id="diag-ddpm-nfe">—</td>
+                      <td id="diag-ddim-nfe">—</td>
+                    </tr>
+                    <tr>
+                      <td>Mean L2 Diff (<span data-latex="t=0"></span>)</td>
+                      <td colspan="3" id="diag-ddpm-ddim-l2">—</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="diag-footnote">
+                <strong>Note:</strong> Nearest-mode assignments are geometric Voronoi proxies rather than true latent component labels.
+                When \(K=2\), the full target covariance matrix is anisotropic, though its average coordinate variance is still \(V(0) = \sigma_0^2 + R^2/2 = 2.9425\).
+                Empirical differences reflect both Monte Carlo variability (\(\mathcal{O}(1/\sqrt{M})\)) and finite-step discretization error.
+              </p>
+            </div>
+          </details>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Bottom Mathematical Foundations & Pedagogical Explanations for Modules 02, 03, 04 & 05 -->
+    <section id="math-foundations-reverse" class="math-foundations-section" aria-label="Reverse Samplers and Differential Equations Mathematical Foundations">
+      <details class="math-section-details" open>
+        <summary class="math-section-summary">
+          <div>
+            <span class="module-tag">MATHEMATICAL FOUNDATIONS • MODULES 02, 03, 04 &amp; 05</span>
+            <h2 class="math-section-title">Discrete Reverse Chains (DDPM/DDIM), Reverse-Time SDE, &amp; Probability Flow ODE</h2>
+          </div>
+          <span class="details-toggle-hint">Click to Expand / Collapse Notes</span>
+        </summary>
+
+        <div class="math-cards-grid math-cards-grid-3x2">
+          <!-- Card 1: Forward VP-SDE & Score-to-Noise Relationship -->
+          <article class="math-card">
+            <h3 class="math-card-title">1. Forward VP-SDE, Stein Score &amp; Tweedie Predictors</h3>
+            <p class="math-card-text">
+              The continuous schedule \(\bar{\alpha}(t) = e^{-10t}\) (\(\beta(t) = 10\), \(t \in [0, 1]\)) corresponds to the forward variance-preserving Itô SDE:
+            </p>
+            <div
+              class="math-formula-block"
+              data-latex-display="\begin{aligned} \mathrm{d}X_t &= f(X_t, t)\,\mathrm{d}t + g(t)\,\mathrm{d}W_t = -5X_t\,\mathrm{d}t + \sqrt{10}\,\mathrm{d}W_t \\ f(x, t) &= -\tfrac{1}{2}\beta(t)x = -5x, \qquad g(t) = \sqrt{\beta(t)} = \sqrt{10} \end{aligned}"
+            ></div>
+            <p class="math-card-text">
+              From the exact analytical marginal score \(s_t(x) = \nabla_x \log p_t(x)\), Tweedie's formula yields the optimal noise predictor \(\hat{\varepsilon}(x_t, t)\) and clean estimate \(\hat{x}_0(x_t, t)\):
+            </p>
+            <div
+              class="math-formula-block formula-highlight"
+              data-latex-display="\hat{\varepsilon}(x_t, t) = -\sqrt{1-\bar{\alpha}(t)}\,s_t(x_t), \qquad \hat{x}_0(x_t, t) = \frac{x_t - \sqrt{1-\bar{\alpha}(t)}\,\hat{\varepsilon}(x_t, t)}{\sqrt{\bar{\alpha}(t)}}"
+            ></div>
+          </article>
+
+          <!-- Card 2: Module 04 Reverse-Time SDE & Euler-Maruyama -->
+          <article class="math-card">
+            <h3 class="math-card-title">2. Reverse-Time SDE &amp; Euler-Maruyama (Module 04)</h3>
+            <p class="math-card-text">
+              By Anderson's (1982) theorem, the reverse-time diffusion process integrated backward from \(t = 1\) to \(t = 0\) satisfies:
+            </p>
+            <div
+              class="math-formula-block"
+              data-latex-display="\mathrm{d}X_t = \left[f(X_t, t) - g(t)^2 s_t(X_t)\right]\mathrm{d}t + g(t)\,\mathrm{d}\bar{W}_t = \left[-5X_t - 10 s_t(X_t)\right]\mathrm{d}t + \sqrt{10}\,\mathrm{d}\bar{W}_t"
+            ></div>
+            <p class="math-card-text">
+              With positive time step \(h = t_i - t_{i-1} = 1/N > 0\) (so \(\mathrm{d}t = -h < 0\)), the Euler-Maruyama update is:
+            </p>
+            <div
+              class="math-formula-block formula-highlight"
+              data-latex-display="X_{i-1} = X_i + \left[5X_i + 10 s_{t_i}(X_i)\right]h + \sqrt{10h}\,Z_i, \qquad Z_i \sim \mathcal{N}(0, I_2)"
+            ></div>
+            <ul class="math-bullet-list">
+              <li>
+                <strong>Reverse-Time Brownian Increments:</strong> Even though diffusion time \(t\) decreases, each reverse Brownian increment over \([t_{i-1}, t_i]\) has positive-definite covariance \(h I_2\), so the Euler-Maruyama noise term has covariance \(g(t)^2 h I_2 = 10h I_2\).
+              </li>
+              <li>
+                <strong>Full Final-Step Diffusion:</strong> Unlike discrete DDPM/DDIM, the reverse SDE has nonzero diffusion coefficient \(g(t) = \sqrt{10}\) across the entire interval, including the final step \([t_0, t_1] = [0, h]\); the innovation \(\sqrt{10h}\,Z_1\) is not suppressed or replaced by a Tweedie denoiser.
+              </li>
+            </ul>
+          </article>
+
+          <!-- Card 3: Module 05 Probability Flow ODE, Factor of 1/2, Euler & Heun -->
+          <article class="math-card">
+            <h3 class="math-card-title">3. Probability Flow ODE, Factor of \(\tfrac{1}{2}\), Euler &amp; Heun (Module 05)</h3>
+            <p class="math-card-text">
+              The deterministic Probability Flow ODE sharing the same Fokker-Planck marginal evolution as the VP-SDE is:
+            </p>
+            <div
+              class="math-formula-block formula-highlight"
+              data-latex-display="\frac{\mathrm{d}X_t}{\mathrm{d}t} = f(X_t, t) - \frac{1}{2}g(t)^2 s_t(X_t) = -5X_t - 5 s_t(X_t)"
+            ></div>
+            <p class="math-card-text">
+              Defining the positive generation-time (\(\tau = 1 - t\)) velocity \(b(x, t) = 5x + 5 s_t(x)\), the backward-time Explicit Euler (1 NFE/step) and Heun RK2 (2 NFE/step) updates are:
+            </p>
+            <div
+              class="math-formula-block"
+              data-latex-display="\begin{aligned} \text{Euler:} \quad X_{i-1} &= X_i + h\,b(X_i, t_i) \\ \text{Heun:} \quad \widetilde{X} &= X_i + h\,b(X_i, t_i), \quad X_{i-1} = X_i + \tfrac{h}{2}\!\left[b(X_i, t_i) + b(\widetilde{X}, t_{i-1})\right] \end{aligned}"
+            ></div>
+            <p class="math-card-text">
+              <strong>The Factor of \(\tfrac{1}{2}\):</strong> Writing the Fokker-Planck Laplacian as \(\frac{1}{2}g^2 \Delta p_t = \nabla \cdot (\frac{1}{2}g^2 (\nabla \log p_t) p_t)\) shows that absorbing diffusion into a deterministic transport field requires only <em>half</em> the score correction (\(-5 s_t\) vs. \(-10 s_t\)).
+            </p>
+          </article>
+
+          <!-- Card 4: Equality of Theoretical Marginals vs Trajectories & Joint Laws -->
+          <article class="math-card">
+            <h3 class="math-card-title">4. Theoretical Marginal Equivalence: SDE vs. Probability Flow ODE</h3>
+            <p class="math-card-text">
+              When both exact continuous-time processes are initialized from the <strong>exact terminal distribution \(p_1\)</strong> (selectable via the <em>Exact \(p_1(x_1)\)</em> toggle), their time-marginal distributions \(p_t\) coincide at every \(t \in [0, 1]\), with theoretical average coordinate variance:
+            </p>
+            <div
+              class="math-formula-block"
+              data-latex-display="V(t) = e^{-10t}\!\left(\sigma_0^2 + \frac{R^2}{2}\right) + 1 - e^{-10t}"
+            ></div>
+            <ul class="math-bullet-list">
+              <li>
+                <strong>Equality of One-Time Marginals (\(p_t\)):</strong> At any fixed \(t\), the spatial density of the exact continuous-time SDE and ODE is identical.
+              </li>
+              <li>
+                <strong>Distinct Trajectories &amp; Joint Laws:</strong> Individual ODE paths are smooth deterministic curves (\(X_0\) is a deterministic bijective map of \(X_1\)), whereas SDE paths are rough stochastic realizations. Thus their path-space and two-time joint distributions \(p(X_{t_1}, X_{t_2})\) are completely different.
+              </li>
+              <li>
+                <strong>Finite-Step Numerical Discrepancies:</strong> At finite step size \(h = 1/N\) and finite particle count \(M\), empirical SDE and ODE distributions differ due to discretization error and Monte Carlo sampling fluctuation.
+              </li>
+            </ul>
+          </article>
+
+          <!-- Card 5: Discrete DDPM & DDIM Formulations (Modules 02 & 03) -->
+          <article class="math-card">
+            <h3 class="math-card-title">5. Discrete Reverse Chains: DDPM &amp; DDIM (Modules 02 &amp; 03)</h3>
+            <p class="math-card-text">
+              On the discrete grid \(t_i = i/N\) (\(\bar{\alpha}_i = \bar{\alpha}(t_i)\), \(\alpha_i = \bar{\alpha}_i / \bar{\alpha}_{i-1}\), \(\beta_i = 1 - \alpha_i\)), DDPM and DDIM update \(x_i \to x_{i-1}\) via:
+            </p>
+            <div
+              class="math-formula-block"
+              data-latex-display="\begin{aligned} \text{DDPM:} \quad x_{i-1} &= \frac{1}{\sqrt{\alpha_i}}\!\left(x_i - \frac{\beta_i}{\sqrt{1-\bar{\alpha}_i}}\hat{\varepsilon}(x_i, t_i)\right) + \sqrt{\tilde{\beta}_i}\,z_i, \quad \tilde{\beta}_i = \beta_i\frac{1-\bar{\alpha}_{i-1}}{1-\bar{\alpha}_i} \\ \text{DDIM:} \quad x_{i-1} &= \sqrt{\bar{\alpha}_{i-1}}\,\hat{x}_0 + \sqrt{1-\bar{\alpha}_{i-1}-\sigma_i^2}\,\hat{\varepsilon} + \sigma_i z_i, \quad \sigma_i = \eta\sqrt{\tilde{\beta}_i} \end{aligned}"
+            ></div>
+            <ul class="math-bullet-list">
+              <li>
+                <strong>DDIM Construction vs. Reverse Update:</strong> While DDIM is motivated by a non-Markovian forward distribution \(q_\sigma(x_{1:N} \mid x_0)\) conditioned on \(x_0\), the implemented reverse generative step depends only on the current state \(x_i\) and time \(t_i\).
+              </li>
+              <li>
+                <strong>Deterministic DDIM (\(\eta = 0\)) vs. PF-ODE:</strong> When \(\eta = 0\), DDIM is a deterministic update (not a nondegenerate Gaussian transition). Although deterministic DDIM shares its \(N \to \infty\) continuous-time limit with the Probability Flow ODE, at finite \(N\) it is an exponential-schedule update in \((\sqrt{\bar{\alpha}_t}, \sqrt{1-\bar{\alpha}_t})\) and produces different finite-step trajectories than Explicit Euler or Heun integration of the PF-ODE.
+              </li>
+            </ul>
+          </article>
+
+          <!-- Card 6: Finite-Step Discretization Error, Stiffness & NFE Cost -->
+          <article class="math-card math-card-warning">
+            <h3 class="math-card-title">6. Finite-Step Discretization Error, Solver Stiffness &amp; NFE Cost</h3>
+            <ul class="math-bullet-list">
+              <li>
+                <strong>Unimodal Step Approximation vs. Mixture Conditionals:</strong> Using the exact analytical score \(s_t(x)\) removes neural network approximation error, <strong>but finite-step sampling error remains</strong>. For a multi-modal mixture \(p_0\), the true reverse transition \(p(x_{i-1} \mid x_i)\) is a non-Gaussian mixture, so a finite-step unimodal Gaussian update (DDPM) or finite-step Euler/Heun step does not exactly preserve the target marginal spread.
+              </li>
+              <li>
+                <strong>Low-Noise Stiffness &amp; Unclipped Reporting:</strong> Near \(t \to 0\), component variance \(\sigma_t^2 \to \sigma_0^2 = 0.0625\), so score gradients \(\|s_t(x)\| \sim 1/\sigma_0^2 = 16\) become stiff. At coarse step counts (\(N = 10, 20\)), Euler and Euler-Maruyama steps can overshoot mode centers or leave the plotting viewport \([-4.25, 4.25]^2\). Particles are never silently clipped; out-of-viewport counts are reported directly on the canvas.
+              </li>
+              <li>
+                <strong>NFE vs. Order of Accuracy:</strong> Explicit Euler and Euler-Maruyama require \(1\) score evaluation (NFE) per step, whereas Heun (RK2) requires \(2\) NFE per step and achieves deterministic second-order accuracy \(\mathcal{O}(h^2)\), yielding dramatically higher fidelity at moderate step counts (\(N = 20\text{--}100\)). Note that for general Itô SDEs, Euler-Maruyama has strong order \(1/2\) and weak order \(1\) (while additive-noise SDEs with constant \(g(t) = \sqrt{10}\) can exhibit improved strong order under suitable smoothness conditions). Empirical metrics also include Monte Carlo sample variance, so observed errors do not necessarily decrease strictly monotonically with \(N\) for a fixed finite particle sample.
+              </li>
+            </ul>
+          </article>
+        </div>
+      </details>
+    </section>
+
+    <!-- Bottom Mathematical Foundations & Pedagogical Explanations for Module 06: Flow Matching -->
+    <section id="math-foundations-fm" class="math-foundations-section" aria-label="Flow Matching Mathematical Foundations" hidden>
+      <details class="math-section-details" open>
+        <summary class="math-section-summary">
+          <div>
+            <span class="module-tag tag-ode">MATHEMATICAL FOUNDATIONS • MODULE 06</span>
+            <h2 class="math-section-title">Conditional Flow Matching, Closed-Form Marginal Velocity &amp; Continuous Normalizing Flows</h2>
+          </div>
+          <span class="details-toggle-hint">Click to Expand / Collapse Notes</span>
+        </summary>
+
+        <div class="math-cards-grid math-cards-grid-3x2">
+          <!-- Card 1: Positive Generation Time & Linear Conditional Paths -->
+          <article class="math-card">
+            <h3 class="math-card-title">1. Positive Generation Time \(\tau \in [0, 1]\) &amp; Linear Conditional Paths</h3>
+            <p class="math-card-text">
+              In contrast to diffusion time \(t \in [0, 1]\) (where \(t = 0\) is data and \(t = 1\) is noise), Flow Matching uses positive generation time \(\tau \in [0, 1]\), where \(\tau = 0\) is standard Gaussian noise and \(\tau = 1\) is the target data distribution (\(\tau = 1 - t_{\mathrm{diffusion}}\)):
+            </p>
+            <div
+              class="math-formula-block"
+              data-latex-display="Z \sim \mathcal{N}(0, I_2), \qquad X \sim p_{\mathrm{data}}(x) = \frac{1}{K}\sum_{k=1}^{K}\mathcal{N}\!\left(x;\, \mu_k,\, \sigma_0^2 I_2\right)"
+            ></div>
+            <p class="math-card-text">
+              Under independent coupling \((Z, X) \sim \mathcal{N}(0, I_2) \times p_{\mathrm{data}}\), the conditional linear probability path and its constant conditional velocity are:
+            </p>
+            <div
+              class="math-formula-block formula-highlight"
+              data-latex-display="Y_\tau = (1 - \tau)Z + \tau X, \qquad u_\tau(Y_\tau \mid Z, X) = \frac{\mathrm{d}Y_\tau}{\mathrm{d}\tau} = X - Z"
+            ></div>
+          </article>
+
+          <!-- Card 2: Conditional Flow Matching Objective & Optimal Marginal Velocity -->
+          <article class="math-card">
+            <h3 class="math-card-title">2. Conditional Flow Matching Objective &amp; Optimal Marginal Velocity</h3>
+            <p class="math-card-text">
+              Conditional Flow Matching (Lipman et al., 2023) trains a time-dependent velocity field \(v_\theta(y, \tau)\) by simulation-free regression against the conditional velocity \(X - Z\):
+            </p>
+            <div
+              class="math-formula-block"
+              data-latex-display="\mathcal{L}_{\mathrm{CFM}}(\theta) = \mathbb{E}_{\tau, Z, X}\!\left[\left\|v_\theta(Y_\tau, \tau) - (X - Z)\right\|^2\right]"
+            ></div>
+            <p class="math-card-text">
+              Because the conditional expectation minimizes squared error loss in \(L^2\), the exact minimizer of \(\mathcal{L}_{\mathrm{CFM}}\) is the posterior-averaged marginal velocity field:
+            </p>
+            <div
+              class="math-formula-block formula-highlight"
+              data-latex-display="v_\tau(y) = \mathbb{E}\!\left[X - Z \mid Y_\tau = y\right]"
+            ></div>
+            <p class="math-card-text">
+              By the continuity equation \(\partial_\tau p_\tau + \nabla \cdot (p_\tau v_\tau) = 0\), transporting \(Y_0 \sim \mathcal{N}(0, I_2)\) along \(v_\tau(y)\) reproduces the exact one-time marginals \(p_\tau(y)\) for all \(\tau \in [0, 1]\).
+            </p>
+          </article>
+
+          <!-- Card 3: Closed-Form Gaussian Mixture Marginals, Responsibilities & Endpoint Velocities -->
+          <article class="math-card">
+            <h3 class="math-card-title">3. Closed-Form Mixture Marginals, Responsibilities &amp; Velocities</h3>
+            <p class="math-card-text">
+              Conditioned on mixture component \(C = k\) (\(X \mid C=k \sim \mathcal{N}(\mu_k, \sigma_0^2 I_2)\)), \(Y_\tau = (1-\tau)Z + \tau X\) is Gaussian with mean \(\tau\mu_k\) and variance \(q_\tau = (1-\tau)^2 + \tau^2\sigma_0^2\):
+            </p>
+            <div
+              class="math-formula-block"
+              data-latex-display="\begin{aligned} p_\tau(y) &= \frac{1}{K}\sum_{k=1}^{K}\mathcal{N}\!\left(y;\, \tau\mu_k,\, q_\tau I_2\right) \\ r_k(y, \tau) &= \frac{\exp\!\left(-\|y - \tau\mu_k\|^2 / (2q_\tau)\right)}{\sum_{j=1}^{K}\exp\!\left(-\|y - \tau\mu_j\|^2 / (2q_\tau)\right)} \end{aligned}"
+            ></div>
+            <p class="math-card-text">
+              By joint Gaussian conditioning of \((X - Z, Y_\tau) \mid C = k\), where \(\operatorname{Cov}(X - Z, Y_\tau \mid C = k) = \left[\tau\sigma_0^2 - (1-\tau)\right]I_2\), the exact marginal velocity is:
+            </p>
+            <div
+              class="math-formula-block formula-highlight"
+              data-latex-display="\begin{aligned} v_{\tau, k}(y) &= \mu_k + \frac{\tau\sigma_0^2 - (1-\tau)}{q_\tau}(y - \tau\mu_k) \\ v_\tau(y) &= \sum_{k=1}^{K} r_k(y, \tau)\,v_{\tau, k}(y) \end{aligned}"
+            ></div>
+            <p class="math-card-text">
+              For our centered symmetric mixtures (\(\sum_{k=1}^K \mu_k = 0\)), this satisfies \(v_0(y) = -y\) at \(\tau = 0\) (\(q_0 = 1, r_k = 1/K\)) and \(v_1(y) = y\) at \(\tau = 1\) (\(q_1 = \sigma_0^2\)).
+            </p>
+          </article>
+
+          <!-- Card 4: Straight Conditional Paths vs. Curved Marginal ODE Trajectories -->
+          <article class="math-card">
+            <h3 class="math-card-title">4. Why Straight Conditional Paths Produce Curved Marginal ODE Trajectories</h3>
+            <p class="math-card-text">
+              During generation, a particle starts from \(Y_0 \sim \mathcal{N}(0, I_2)\) <em>without</em> a paired target endpoint \(X\) and integrates \(\mathrm{d}Y_\tau/\mathrm{d}\tau = v_\tau(Y_\tau)\) over \(\tau_g = g/N\) (\(h = 1/N\)):
+            </p>
+            <div
+              class="math-formula-block"
+              data-latex-display="\begin{aligned} \text{Euler:} \quad Y_{g+1} &= Y_g + h\,v_{\tau_g}(Y_g) \\ \text{Heun:} \quad \widetilde{Y}_{g+1} &= Y_g + h\,v_{\tau_g}(Y_g), \quad Y_{g+1} = Y_g + \tfrac{h}{2}\!\left[v_{\tau_g}(Y_g) + v_{\tau_{g+1}}(\widetilde{Y}_{g+1})\right] \end{aligned}"
+            ></div>
+            <ul class="math-bullet-list">
+              <li>
+                <strong>Conditional Paths Cross:</strong> Different sample pairs \((Z^{(1)}, X^{(1)})\) and \((Z^{(2)}, X^{(2)})\) have straight interpolation lines that intersect at intermediate \((y, \tau)\) with different slopes \(X^{(1)} - Z^{(1)} \neq X^{(2)} - Z^{(2)}\).
+              </li>
+              <li>
+                <strong>Marginal ODE Trajectories Cannot Cross:</strong> The deterministic velocity field \(v_\tau(y) = \mathbb{E}[X - Z \mid Y_\tau = y]\) is single-valued at each \((y, \tau)\). By averaging over all posterior modes \(r_k(y, \tau)\), ODE trajectories initially contract toward the origin (\(v_0(y) = -y\)) before curving outward into the nearest mode as responsibilities sharpen near \(\tau \to 1\).
+              </li>
+            </ul>
+          </article>
+
+          <!-- Card 5: Flow Matching ODE vs. VP Probability Flow ODE -->
+          <article class="math-card">
+            <h3 class="math-card-title">5. Flow Matching ODE vs. Variance-Preserving Probability Flow ODE</h3>
+            <p class="math-card-text">
+              Comparing Flow Matching and the VP Probability Flow ODE in synchronized generation time \(\tau = 1 - t_{\mathrm{diffusion}} \in [0, 1]\) highlights their structural differences:
+            </p>
+            <div
+              class="math-formula-block"
+              data-latex-display="\begin{aligned} V_{\mathrm{FM}}(\tau) &= (1-\tau)^2 + \tau^2\!\left(\sigma_0^2 + \frac{R^2}{2}\right) \\ V_{\mathrm{VP}}(1-\tau) &= e^{-10(1-\tau)}\!\left(\sigma_0^2 + \frac{R^2}{2}\right) + 1 - e^{-10(1-\tau)} \end{aligned}"
+            ></div>
+            <ul class="math-bullet-list">
+              <li>
+                <strong>Linear vs. Exponential Schedule:</strong> Flow Matching moves component means linearly (\(\tau\mu_k\)) with quadratic variance \(q_\tau = (1-\tau)^2 + \tau^2\sigma_0^2\), whereas the VP schedule compresses mode separation into late generation times via \(e^{-5(1-\tau)}\mu_k\).
+              </li>
+              <li>
+                <strong>Exact Prior at \(\tau = 0\):</strong> Flow Matching satisfies \(p_0 = \mathcal{N}(0, I_2)\) <em>exactly</em> at \(\tau = 0\) (\(q_0 = 1\)), whereas the VP diffusion marginal at \(t = 1\) only approximates \(\mathcal{N}(0, I_2)\) with \(\bar{\alpha}(1) = e^{-10} \approx 4.54 \times 10^{-5}\).
+              </li>
+            </ul>
+          </article>
+
+          <!-- Card 6: Independent Coupling vs. Optimal Transport & Single-Gaussian Benchmark -->
+          <article class="math-card math-card-warning">
+            <h3 class="math-card-title">6. Independent Coupling vs. Optimal Transport &amp; Exact Benchmarks</h3>
+            <ul class="math-bullet-list">
+              <li>
+                <strong>Independent Coupling Is Not Globally Optimal Transport:</strong> Drawing \((Z, X) \sim \mathcal{N}(0, I_2) \times p_{\mathrm{data}}\) independently makes each <em>conditional</em> pair path a straight line, but the resulting marginal ODE flow is <strong>not</strong> the Wasserstein-2 optimal transport map for a general multi-modal distribution.
+              </li>
+              <li>
+                <strong>Exact Single-Gaussian ODE Solution:</strong> Even for a single Gaussian target \(X \sim \mathcal{N}(\mu, \sigma^2 I_2)\), the marginal ODE \(\mathrm{d}Y_\tau/\mathrm{d}\tau = \mu + \frac{\tau\sigma^2 - (1-\tau)}{(1-\tau)^2 + \tau^2\sigma^2}(Y_\tau - \tau\mu)\) has the closed-form solution \(Y_\tau = \tau\mu + \sqrt{(1-\tau)^2 + \tau^2\sigma^2}\,z\).
+              </li>
+              <li>
+                <strong>Contraction at \(\tau = 0.5\) for \(\mathcal{N}(0, I_2) \to \mathcal{N}(0, I_2)\):</strong> When \(\mu = 0\) and \(\sigma = 1\), independent linear interpolation \(Y_\tau = (1-\tau)Z + \tau X\) has variance \(q_\tau = (1-\tau)^2 + \tau^2\), which dips to \(q_{0.5} = 0.5\) at \(\tau = 0.5\)! Consequently, the marginal ODE trajectory contracts to \(Y_{0.5} = \tfrac{1}{\sqrt{2}}z\) at \(\tau = 0.5\) before expanding back to \(Y_1 = z\) at \(\tau = 1\).
+              </li>
+              <li>
+                <strong>Scope &amp; Benchmark Interpretation:</strong> This application uses exact analytical score and velocity fields on a two-dimensional circular Gaussian mixture so students can isolate the mathematical structure and discretization behavior of each generative process without neural network approximation error. Observed finite-step accuracy differences between Flow Matching and the VP Probability Flow ODE reflect their specific probability paths (linear vs. exponential schedule $\bar{\alpha}(t) = e^{-10t}$), solvers, and this 2D Gaussian mixture benchmark rather than a universal ranking across arbitrary high-dimensional datasets.
+              </li>
+            </ul>
+          </article>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <!-- Concise Application Footer: Attribution, About Summary, PDF Guides & Source Repository -->
+  <footer class="app-footer" aria-label="Application Attribution and Documentation Resources">
+    <div class="app-footer-inner">
+      <div class="footer-about-col">
+        <div class="footer-brand-line">
+          <strong>Generative AI Playground</strong>
+          <span class="version-pill">Version 1.0</span>
+          <span class="footer-sep">&bull;</span>
+          <span>Mathematical Foundations of Generative AI</span>
+        </div>
+        <p class="footer-about-text">
+          Developed by <strong>Hossein Pishro-Nik</strong> (University of Massachusetts Amherst).
+          All six modules compute exact analytical marginal scores <span data-latex="s_t(x) = \nabla_x \log p_t(x)"></span> and closed-form marginal velocities <span data-latex="v_\tau(y) = \mathbb{E}[X - Z \mid Y_\tau = y]"></span> rather than trained neural network approximations, enabling direct investigation of stochastic differential equations, probability flow ODEs, and numerical discretization schemes.
+        </p>
+      </div>
+
+      <div class="footer-links-col">
+        <a href="docs/Student_Guide.pdf" target="_blank" rel="noopener" class="footer-doc-link">
+          Student Guide (PDF)
+        </a>
+        <a href="docs/Instructor_Guide.pdf" target="_blank" rel="noopener" class="footer-doc-link">
+          Instructor Guide (PDF)
+        </a>
+        <a href="https://github.com/pishronik/generative-ai-playground" target="_blank" rel="noopener" class="footer-doc-link">
+          GitHub Repository
+        </a>
+        <a href="https://pishronik.github.io/generative-ai-playground/" target="_blank" rel="noopener" class="footer-doc-link">
+          Live Web App
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Planned Module Roadmap View (Shown only when user clicks Module 06 Flow Matching in the nav bar) -->
+  <section id="workspace-planned-module" class="planned-module-container" hidden>
+    <div class="planned-module-card">
+      <div class="planned-badge-row">
+        <span id="planned-mod-number" class="module-tag">Module 06</span>
+        <span class="mod-badge-planned">Modular Architecture Slot — Planned Extension</span>
+      </div>
+      <h2 id="planned-mod-title" class="planned-title">Flow Matching</h2>
+      <p id="planned-mod-subtitle" class="planned-subtitle">Simulation-Free Continuous Normalizing Flows &amp; Linear Conditional Paths</p>
+      <div id="planned-mod-equation" class="math-formula-block formula-highlight"></div>
+      <p id="planned-mod-description" class="planned-description"></p>
+      <div class="planned-shared-note">
+        <strong>Shared Infrastructure Ready:</strong> This module will reuse the seeded PRNG (<code>GAI.math.createPRNG</code>),
+        continuous and discrete schedules (<code>GAI.math.schedules</code>), Gaussian mixture target distributions
+        (<code>GAI.math.distributions</code>), ODE trajectory integration &amp; diagnostic engine (<code>GAI.math.samplers</code>),
+        reusable KaTeX typesetting layer (<code>GAI.viz.math</code>),
+        and interactive dual-canvas engine (<code>GAI.viz.ScatterCanvas2D</code>).
+      </div>
+      <button type="button" id="btn-return-forward" class="btn-primary-action">
+        Return to Active Module
+      </button>
+    </div>
+  </section>
+
+  <!-- Bundled Local KaTeX Core & Auto-Render Extension (Relative Paths, 100% Offline) -->
+  <script src="vendor/katex/katex.min.js"></script>
+  <script src="vendor/katex/contrib/auto-render.min.js"></script>
+
+  <!-- Plain JS Modular Scripts (Zero build steps, works directly over file:// and http://) -->
+  <script src="js/math/prng.js"></script>
+  <script src="js/math/schedules.js"></script>
+  <script src="js/math/distributions.js"></script>
+  <script src="js/math/samplers.js"></script>
+  <script src="js/math/flow_matching.js"></script>
+  <script src="js/math/validation.js"></script>
+  <script src="js/viz/palette.js"></script>
+  <script src="js/viz/math_renderer.js"></script>
+  <script src="js/viz/scatter_canvas.js"></script>
+  <script src="js/viz/schedule_canvas.js"></script>
+  <script src="js/viz/variance_canvas.js"></script>
+  <script src="js/modules/registry.js"></script>
+  <script src="js/modules/forward_diffusion.js"></script>
+  <script src="js/modules/reverse_samplers.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

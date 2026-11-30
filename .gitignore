@@ -1,0 +1,26 @@
+# OS & Editor metadata
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+.vscode/
+.idea/
+
+# Python / Test caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# LaTeX build intermediates (retain .tex sources and compiled .pdf guides)
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Local backup archives
+*.zip
+*.tar.gz
