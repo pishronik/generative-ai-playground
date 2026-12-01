@@ -6,7 +6,6 @@
 - **Live Web Application (GitHub Pages):** [https://pishronik.github.io/generative-ai-playground/](https://pishronik.github.io/generative-ai-playground/)
 - **GitHub Source Repository:** [https://github.com/pishronik/generative-ai-playground](https://github.com/pishronik/generative-ai-playground)
 - **Graduate Student Guide (PDF, 8 pages):** [`docs/Student_Guide.pdf`](docs/Student_Guide.pdf) (LaTeX source: [`docs/Student_Guide.tex`](docs/Student_Guide.tex))
-- **Instructor & Lecture Guide (PDF, 5 pages):** [`docs/Instructor_Guide.pdf`](docs/Instructor_Guide.pdf) (LaTeX source: [`docs/Instructor_Guide.tex`](docs/Instructor_Guide.tex))
 
 Designed for both classroom projector demonstrations and individual graduate-level mathematical exploration, **Generative AI Playground** is built with **plain HTML5, CSS3, JavaScript, HTML Canvas, and a locally bundled KaTeX distribution**—requiring **no build tools, no server, and no internet connection at runtime**.
 
@@ -52,10 +51,9 @@ All six modules compute **exact analytical Stein score fields** $s_t(x) = \nabla
 
 ---
 
-## Documentation Guides (PDF & LaTeX)
+## Student Guide (PDF & LaTeX)
 
 - **[`docs/Student_Guide.pdf`](docs/Student_Guide.pdf) (8 Pages):** Self-contained mathematical overview of all six modules, control reference, keyboard shortcuts, seven structured interactive experiments with expected observations and conceptual study questions, and key theoretical distinctions.
-- **[`docs/Instructor_Guide.pdf`](docs/Instructor_Guide.pdf) (5 Pages):** Classroom projector setup, recommended initial parameters, a focused **15–20 minute classroom demonstration sequence**, a comprehensive **30–45 minute lecture sequence**, questions to ask students, coarse-step comparisons between Flow Matching Heun and VP PF-ODE Heun (with mathematical interpretation and benchmark caveats), and troubleshooting tips.
 
 ---
 
@@ -90,9 +88,9 @@ All **37 mathematical validation checks** pass (`tests/validation_report_v1.json
 
 Because the application is a zero-build static web application deployed from the `main` branch root via GitHub Pages:
 1. Edit the relevant source files (`index.html`, `css/styles.css`, `js/**`, or `docs/*.tex`).
-2. Recompile the PDF guides if `.tex` files were modified:
+2. Recompile the Student Guide PDF if `docs/Student_Guide.tex` was modified:
    ```bash
-   cd docs && pdflatex Student_Guide.tex && pdflatex Student_Guide.tex && pdflatex Instructor_Guide.tex && pdflatex Instructor_Guide.tex
+   cd docs && pdflatex Student_Guide.tex && pdflatex Student_Guide.tex
    ```
 3. Run the offline verification suite to ensure all 37 checks pass:
    ```bash
@@ -123,9 +121,7 @@ generative-ai-playground/
 ├── docs/
 │   ├── Student_Guide.pdf             # 8-page Graduate Student Guide (PDF)
 │   ├── Student_Guide.tex             # Editable LaTeX source for Student Guide
-│   ├── Instructor_Guide.pdf          # 5-page Instructor & Lecture Guide (PDF)
-│   ├── Instructor_Guide.tex          # Editable LaTeX source for Instructor Guide
-│   └── figures/                      # Application screenshots embedded in the PDF guides
+│   └── figures/                      # Application screenshots embedded in the Student Guide
 ├── tests/
 │   ├── verify_offline_suite.py       # Reproducible offline headless browser validation runner
 │   └── validation_report_v1.json     # Recorded output of all 37 mathematical validation checks

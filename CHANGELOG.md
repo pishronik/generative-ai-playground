@@ -29,4 +29,4 @@ All notable changes to **Generative AI Playground** are documented in this file.
   - Bundled official KaTeX distribution locally in `vendor/katex/` with cached dynamic rendering (`js/viz/math_renderer.js`), Dark Lab and Light Projector themes, and fullscreen Presentation Mode.
 - **Documentation & Reproducible Validation Suite:**
   - Added 37-check in-browser mathematical validation suite (`GAI.validation.runAll()` in `js/math/validation.js`) and offline headless verification runner (`tests/verify_offline_suite.py`, `tests/validation_report_v1.json`).
-  - Published [`docs/Student_Guide.pdf`](docs/Student_Guide.pdf) (`docs/Student_Guide.tex`) and [`docs/Instructor_Guide.pdf`](docs/Instructor_Guide.pdf) (`docs/Instructor_Guide.tex`).
+  - Published [`docs/Student_Guide.pdf`](docs/Student_Guide.pdf) (`docs/Student_Guide.tex`).

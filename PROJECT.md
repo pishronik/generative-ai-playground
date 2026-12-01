@@ -5,7 +5,6 @@
 - **Live Web Application (GitHub Pages):** [https://pishronik.github.io/generative-ai-playground/](https://pishronik.github.io/generative-ai-playground/)
 - **GitHub Source Repository:** [https://github.com/pishronik/generative-ai-playground](https://github.com/pishronik/generative-ai-playground)
 - **Student Guide PDF (8 Pages):** [`docs/Student_Guide.pdf`](docs/Student_Guide.pdf) (LaTeX source: [`docs/Student_Guide.tex`](docs/Student_Guide.tex))
-- **Instructor Guide PDF (5 Pages):** [`docs/Instructor_Guide.pdf`](docs/Instructor_Guide.pdf) (LaTeX source: [`docs/Instructor_Guide.tex`](docs/Instructor_Guide.tex))
 
 ## 1. Purpose and Scope
 
@@ -180,7 +179,7 @@ Compare the coarse-step columns ($N = 10$ and $N = 20$) between **Flow Matching 
 
 1. **Local Verification (`file://` Offline Mode):**
    - Execute `python tests/verify_offline_suite.py` (or open `index.html` in a browser and run `GAI.validation.runAll()` in the DevTools console) to confirm all 37 mathematical checks pass.
-2. **Updating the PDF Documentation Guides:**
-   - Edit `docs/Student_Guide.tex` or `docs/Instructor_Guide.tex` and recompile via `pdflatex` inside `docs/`.
+2. **Updating the Student Guide PDF:**
+   - Edit `docs/Student_Guide.tex` and recompile via `pdflatex` inside `docs/`.
 3. **Publishing Updates to GitHub Pages:**
    - Commit and push changes to the `main` branch of `https://github.com/pishronik/generative-ai-playground`. GitHub Pages deploys directly from the root of `main` (with `.nojekyll` enabled) to `https://pishronik.github.io/generative-ai-playground/`.

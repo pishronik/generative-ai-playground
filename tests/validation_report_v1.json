@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-30T18:46:12.012Z",
+  "timestamp": "2026-12-01T02:06:56.313Z",
   "passed": [
     "Analytical score s_t(x) matches central finite-difference gradient of log p_t(x) across 105 states including t=0 (max L2 err = 8.04e-9)",
     "Discrete schedule parameters exact for N = 10",
