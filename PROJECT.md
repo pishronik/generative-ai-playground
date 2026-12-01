@@ -1,16 +1,18 @@
 # PROJECT.md — Mathematical Specification, Validation Report & Version 1.0 Architecture
 
-- **Release Version:** Version 1.0.0
+- **Release Version:** Version 1.0 (Beta) — Frozen for Classroom Use
 - **Author & Attribution:** Hossein Pishro-Nik, University of Massachusetts Amherst
 - **Live Web Application (GitHub Pages):** [https://pishronik.github.io/generative-ai-playground/](https://pishronik.github.io/generative-ai-playground/)
 - **GitHub Source Repository:** [https://github.com/pishronik/generative-ai-playground](https://github.com/pishronik/generative-ai-playground)
 - **Student Guide PDF (8 Pages):** [`docs/Student_Guide.pdf`](docs/Student_Guide.pdf) (LaTeX source: [`docs/Student_Guide.tex`](docs/Student_Guide.tex))
+- **Session Handoff Guide:** [`HANDOFF.md`](HANDOFF.md)
 
 ## 1. Purpose and Scope
 
-**Generative AI Playground** is an interactive pedagogical application designed for a graduate-level course on the mathematical foundations of generative modeling. All six core curriculum modules (**01 Forward Diffusion**, **02 DDPM**, **03 DDIM**, **04 Reverse-Time SDE**, **05 Probability Flow ODE**, and **06 Flow Matching**) are fully implemented and verified. The application prioritizes:
+**Generative AI Playground** is an interactive pedagogical application designed for a graduate-level course on the mathematical foundations of generative modeling. All six core curriculum modules (**01 Forward Diffusion**, **02 DDPM**, **03 DDIM**, **04 Reverse-Time SDE**, **05 Probability Flow ODE**, and **06 Flow Matching**) are fully implemented, verified, and released as **Version 1.0 (Beta)**. The application prioritizes:
 - **Mathematical Exactness:** Closed-form analytical marginals for both Variance-Preserving diffusion and Flow Matching, exact analytical Stein score $s_t(x) = \nabla_x \log p_t(x)$ verified against numerical finite differences across $t \in [0, 1]$, exact closed-form Flow Matching marginal velocity $v_\tau(y) = \mathbb{E}[X - Z \mid Y_\tau = y]$, exact Box-Muller Gaussian sampling, and deterministic seeded reproducibility.
 - **Publication-Quality Offline Mathematical Typesetting:** Locally bundled **KaTeX** (`vendor/katex/`) paired with a high-performance static/dynamic rendering layer (`js/viz/math_renderer.js`) as the standard typesetting solution across all modules.
+- **Streamlined Classroom Interface:** A single top module navigation bar (`01`–`06`), a Flow Matching–only sub-mode switcher (**Conditional Interpolation** vs. **Marginal ODE Generation**), context-aware default side-by-side comparison selection across all 8 comparison pairs, a context-sensitive simulation control panel showing only controls relevant to the active algorithm(s), an enlarged high-DPI visualization stage, Dark Lab / Light Projector themes, and fullscreen Presentation Mode.
 - **Pedagogical Clarity & Honest Numerical Reporting:** Clear distinction among *marginal distribution couplings*, *discrete Markov/non-Markov reverse transitions*, *stochastic reverse-time SDE trajectories*, *deterministic probability flow ODE trajectories*, and *linear conditional interpolation paths vs. curved marginal Flow Matching ODE trajectories*, together with unclipped transparent reporting of finite-step discretization errors, low-noise stiffness, viewport bounds, and Monte Carlo variability.
 - **Zero-Build Modularity:** Pure HTML5, CSS3, JavaScript, HTML Canvas, and local KaTeX assets organized into reusable mathematical (`GAI.math`), visualization (`GAI.viz`), validation (`GAI.validation`), and curriculum module (`GAI.modules`) namespaces that execute directly from `index.html` over `file://` with zero network dependency.
 
@@ -132,7 +134,7 @@ $$\frac{\mathrm{d}Y_\tau}{\mathrm{d}\tau} = v_\tau(Y_\tau) \quad \Longrightarrow
 
 ## 7. Mathematical & Numerical Validation Report
 
-All validation tests are permanently available in `js/math/validation.js` (`GAI.validation.runAll()`) and were verified in headless Chromium over `file://` in strict offline mode.
+All mathematical validation tests are permanently available in `js/math/validation.js` (`GAI.validation.runAll()`), automated via `tests/verify_offline_suite.py` (results recorded in `tests/validation_report_v1.json`), and verified both over `file://` in strict offline Chromium mode and live on GitHub Pages. In addition, 37 automated UX and context-sensitivity checks were executed across all 6 standalone modules (including both Flow Matching sub-modes) and all 8 side-by-side comparison views, confirming zero `.katex-error` nodes, accurate navigation/exit synchronization, and strict context-sensitive control visibility.
 
 ### 7.1 Summary of Automated Verification Checks (37 / 37 Passing)
 1. **Analytical Score vs. Finite-Difference Gradient of $\log p_t(x)$ (including $t = 0$):** Max L2 error $8.04 \times 10^{-9}$ across 105 states (`PASS`).

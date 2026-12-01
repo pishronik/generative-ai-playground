@@ -41,15 +41,20 @@ All six modules compute **exact analytical Stein score fields** $s_t(x) = \nabla
 | **05** | **Probability Flow ODE** | $\frac{\mathrm{d}X_t}{\mathrm{d}t} = -5X_t - 5 s_t(X_t)$ (Explicit Euler & Heun RK2) | **Active (v1.0)** |
 | **06** | **Flow Matching** (Lipman et al., 2023) | $Y_\tau = (1-\tau)Z + \tau X, \quad \frac{\mathrm{d}Y_\tau}{\mathrm{d}\tau} = v_\tau(Y_\tau) = \mathbb{E}[X - Z \mid Y_\tau]$ | **Active (v1.0)** |
 
+### Interface Design & Context-Sensitive Controls
+- **Single Primary Navigation:** The top module bar switches cleanly across all six modules (`01`–`06`). In **Module 06 (Flow Matching)**, a dedicated context-specific selector switches between **Conditional Interpolation** and **Marginal ODE Generation**.
+- **Context-Sensitive Simulation Controls:** The right-hand control panel adapts to the active module or comparison pair—displaying only applicable parameters (such as the ODE numerical solver in ODE views, DDIM stochasticity $\eta$ in DDIM views, Reverse Noise resampling in stochastic diffusion views, and Paired Data Endpoints resampling in Conditional Flow Matching views) alongside context-filtered vector field overlays.
+- **Synchronized Side-by-Side Comparisons:** All eight comparisons remain accessible from the **Side-by-Side** selector, which automatically defaults to the comparison most relevant to the active module and provides an explicit **Compare** / **← Exit** toggle.
+
 ### Eight Synchronized Side-by-Side Classroom Comparisons
-1. **Flow Matching: Conditional Path vs. Marginal ODE** (`compare_fm_cond_vs_ode`)
-2. **Flow Matching ODE vs. VP Probability Flow ODE** (`compare_fm_vs_vp_ode`, synchronized via $\tau = 1 - t_{\mathrm{diffusion}}$)
-3. **Flow Matching ODE: Explicit Euler (1 VFE/step) vs. Heun RK2 (2 VFE/step)** (`compare_fm_euler_vs_heun`)
-4. **Reverse-Time SDE vs. Probability Flow ODE** (`compare_sde_ode`)
-5. **DDPM vs. Reverse-Time SDE** (`compare_ddpm_sde`)
-6. **Deterministic DDIM ($\eta = 0$) vs. Probability Flow ODE** (`compare_ddim_ode`)
-7. **PF-ODE: Explicit Euler (1 NFE/step) vs. Heun RK2 (2 NFE/step)** (`compare_ode_euler_heun`)
-8. **DDPM vs. DDIM (Adjustable $\eta \in [0, 1]$)** (`compare_ddpm_ddim`)
+1. **DDPM vs. DDIM (Adjustable $\eta \in [0, 1]$)** (`compare_ddpm_ddim`)
+2. **Reverse-Time SDE vs. Probability Flow ODE** (`compare_sde_ode`)
+3. **DDPM vs. Reverse-Time SDE** (`compare_ddpm_sde`)
+4. **Deterministic DDIM ($\eta = 0$) vs. Probability Flow ODE** (`compare_ddim_ode`)
+5. **PF-ODE: Explicit Euler (1 NFE/step) vs. Heun RK2 (2 NFE/step)** (`compare_ode_euler_heun`)
+6. **Flow Matching: Conditional Path vs. Marginal ODE** (`compare_fm_cond_vs_ode`)
+7. **Flow Matching ODE vs. VP Probability Flow ODE** (`compare_fm_vs_vp_ode`, synchronized via $\tau = 1 - t_{\mathrm{diffusion}}$)
+8. **Flow Matching ODE: Explicit Euler (1 VFE/step) vs. Heun RK2 (2 VFE/step)** (`compare_fm_euler_vs_heun`)
 
 ---
 
@@ -115,9 +120,11 @@ generative-ai-playground/
 ├── index.html                        # Main application entry point (works offline via file://)
 ├── .nojekyll                         # Ensures GitHub Pages serves all static assets directly
 ├── .gitignore                        # Excludes OS/editor/LaTeX temp files and backup archives
+├── LICENSE                           # MIT License
 ├── README.md                         # Overview, usage instructions & maintenance workflow
 ├── PROJECT.md                        # Complete mathematical derivations & validation report
-├── CHANGELOG.md                      # Release history (Version 1.0.0)
+├── CHANGELOG.md                      # Release history (Version 1.0 Beta)
+├── HANDOFF.md                        # Technical handoff guide for future development sessions
 ├── css/
 │   └── styles.css                    # Scientific UI styling, dual-pane stage, dark/light themes
 ├── docs/
