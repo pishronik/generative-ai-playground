@@ -1,7 +1,9 @@
 # Generative AI Playground
 
-**Mathematical Foundations of Generative AI — Version 1.0**  
+**Mathematical Foundations of Generative AI — Version 1.0 (Beta)**  
 **Author:** Hossein Pishro-Nik • University of Massachusetts Amherst
+
+> This educational resource is currently in beta. Feedback and suggestions for improvement are welcome.
 
 - **Live Web Application (GitHub Pages):** [https://pishronik.github.io/generative-ai-playground/](https://pishronik.github.io/generative-ai-playground/)
 - **GitHub Source Repository:** [https://github.com/pishronik/generative-ai-playground](https://github.com/pishronik/generative-ai-playground)
