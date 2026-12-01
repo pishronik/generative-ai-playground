@@ -157,6 +157,10 @@
     _cacheDOM() {
       this.dom = {
         viewModeButtons: document.querySelectorAll('[data-rev-view]'),
+        activeContextBadge: document.getElementById('rev-active-context-badge'),
+        contextModeTag: document.getElementById('rev-context-mode-tag'),
+        contextTitle: document.getElementById('rev-context-title'),
+        fmSubmodeSwitcher: document.getElementById('fm-submode-switcher'),
         comparisonSelect: document.getElementById('rev-comparison-select'),
         btnQuickCompare: document.getElementById('btn-rev-quick-compare'),
         stageContainer: document.getElementById('rev-dual-stage'),
@@ -188,14 +192,22 @@
         labelPlayPause: document.getElementById('rev-label-play-pause'),
         btnStepBack: document.getElementById('rev-btn-step-back'),
         btnStepForward: document.getElementById('rev-btn-step-forward'),
+        btnStepForwardLabel: document.getElementById('rev-btn-step-forward-label'),
         btnReset: document.getElementById('rev-btn-reset'),
+        btnResetLabel: document.getElementById('rev-btn-reset-label'),
+        progressLabel: document.getElementById('rev-progress-label'),
+        sliderStartLabel: document.getElementById('rev-slider-start-label'),
+        sliderEndLabel: document.getElementById('rev-slider-end-label'),
         progressSlider: document.getElementById('rev-progress-slider'),
         stepReadoutMono: document.getElementById('rev-step-readout-mono'),
         speedButtons: document.querySelectorAll('[data-rev-speed]'),
 
         stepCountButtons: document.querySelectorAll('[data-rev-steps]'),
+        odeSolverGroup: document.getElementById('rev-ode-solver-group'),
+        odeSolverLabel: document.getElementById('rev-ode-solver-label'),
         odeSolverButtons: document.querySelectorAll('[data-ode-solver]'),
 
+        etaGroup: document.getElementById('rev-eta-group'),
         etaSlider: document.getElementById('rev-eta-slider'),
         etaValueLabel: document.getElementById('rev-eta-value-label'),
         etaPresetButtons: document.querySelectorAll('[data-rev-eta]'),
@@ -209,11 +221,13 @@
         teachingBoxReverseNoise: document.getElementById('teaching-box-reverse-noise'),
         teachingBoxFmEndpoints: document.getElementById('teaching-box-fm-endpoints'),
         btnResampleReverseNoise: document.getElementById('btn-resample-reverse-noise'),
+        dualSeedGrid: document.getElementById('rev-dual-seed-grid'),
         reverseSeedGroup: document.getElementById('rev-reverse-seed-group'),
         reverseSeedInput: document.getElementById('rev-seed-input'),
         btnResampleFmEndpoints: document.getElementById('btn-resample-fm-endpoints'),
         fmDataSeedGroup: document.getElementById('rev-fm-data-seed-group'),
         fmDataSeedInput: document.getElementById('rev-fm-data-seed-input'),
+        initSeedLabel: document.getElementById('rev-init-seed-label'),
         btnResampleInitNoise: document.getElementById('btn-resample-init-noise'),
         initSeedInput: document.getElementById('rev-init-seed-input'),
 
@@ -225,6 +239,7 @@
         chkTargetContours: document.getElementById('rev-chk-contours'),
         chkAnalyticalRef: document.getElementById('rev-chk-analytical-ref'),
         chkFmEndpoints: document.getElementById('rev-chk-fm-endpoints'),
+        chkFmEndpointsLabel: document.getElementById('rev-chk-fm-endpoints-label'),
         chkScoreField: document.getElementById('rev-chk-score-field'),
         vectorFieldButtons: document.querySelectorAll('[data-rev-vecfield]'),
 
@@ -232,6 +247,8 @@
         varLegendLeft: document.getElementById('var-legend-left'),
         varLegendRight: document.getElementById('var-legend-right'),
 
+        telemetryGrid: document.getElementById('rev-telemetry-grid'),
+        telemetryCardRight: document.getElementById('rev-telemetry-card-right'),
         metricStepSymbol: document.getElementById('rev-metric-step-symbol'),
         metricStep: document.getElementById('rev-metric-step'),
         metricStepSub: document.getElementById('rev-metric-step-sub'),
@@ -331,19 +348,12 @@
       if (this.dom.btnQuickCompare) {
         this.dom.btnQuickCompare.addEventListener('click', () => {
           if (this._isComparisonView(this.state.viewMode)) {
-            this.setViewMode(this.state.lastSingleView || 'flow-matching', true);
+            this.setViewMode(this.state.lastSingleView || 'ddpm', true);
           } else {
-            let defaultComp = 'compare_sde_ode';
-            if (this.state.viewMode === 'ddpm' || this.state.viewMode === 'ddim') {
-              defaultComp = 'compare_ddpm_ddim';
-            } else if (
-              this.state.viewMode === 'flow-matching' ||
-              this.state.viewMode === 'fm-ode' ||
-              this.state.viewMode === 'fm-conditional'
-            ) {
-              defaultComp = 'compare_fm_cond_vs_ode';
-            }
-            this.setViewMode(defaultComp, true);
+            const targetComp =
+              (this.dom.comparisonSelect && this.dom.comparisonSelect.value) ||
+              this._getDefaultComparisonForView(this.state.viewMode);
+            this.setViewMode(targetComp, true);
           }
         });
       }
@@ -607,13 +617,239 @@
     }
 
     /**
-     * Synchronize the initialization and resampling controls so the UI always
-     * reflects the actual initialization and seed behavior active in the current view.
+     * Return the default side-by-side comparison most relevant to a standalone module view.
+     */
+    _getDefaultComparisonForView(viewMode) {
+      switch (viewMode) {
+        case 'ddpm':
+        case 'ddim':
+          return 'compare_ddpm_ddim';
+        case 'reverse-sde':
+          return 'compare_sde_ode';
+        case 'pf-ode':
+          return 'compare_ode_euler_heun';
+        case 'fm-conditional':
+        case 'fm-ode':
+        case 'flow-matching':
+          return 'compare_fm_cond_vs_ode';
+        default:
+          return 'compare_ddpm_ddim';
+      }
+    }
+
+    /**
+     * Metadata mapping each comparison view to its participating standalone views
+     * and default return module if entered from an unrelated module.
+     */
+    _getComparisonMeta(compMode) {
+      const map = {
+        compare_ddpm_ddim: {
+          participating: ['ddpm', 'ddim'],
+          defaultSingle: 'ddpm',
+          defaultNav: 'ddpm'
+        },
+        compare_sde_ode: {
+          participating: ['reverse-sde', 'pf-ode'],
+          defaultSingle: 'reverse-sde',
+          defaultNav: 'reverse-sde'
+        },
+        compare_ddpm_sde: {
+          participating: ['ddpm', 'reverse-sde'],
+          defaultSingle: 'reverse-sde',
+          defaultNav: 'reverse-sde'
+        },
+        compare_ddim_ode: {
+          participating: ['ddim', 'pf-ode'],
+          defaultSingle: 'ddim',
+          defaultNav: 'ddim'
+        },
+        compare_ode_euler_heun: {
+          participating: ['pf-ode'],
+          defaultSingle: 'pf-ode',
+          defaultNav: 'pf-ode'
+        },
+        compare_fm_cond_vs_ode: {
+          participating: ['fm-conditional', 'fm-ode'],
+          defaultSingle: 'fm-ode',
+          defaultNav: 'flow-matching'
+        },
+        compare_fm_vs_vp_ode: {
+          participating: ['fm-conditional', 'fm-ode', 'pf-ode'],
+          defaultSingle: 'fm-ode',
+          defaultNav: 'flow-matching'
+        },
+        compare_fm_euler_vs_heun: {
+          participating: ['fm-conditional', 'fm-ode'],
+          defaultSingle: 'fm-ode',
+          defaultNav: 'flow-matching'
+        }
+      };
+      return map[compMode] || map.compare_ddpm_ddim;
+    }
+
+    /**
+     * Map any standalone viewMode to its primary top-navigation module ID.
+     */
+    _getNavIdForSingleView(singleView) {
+      if (singleView === 'fm-conditional' || singleView === 'fm-ode' || singleView === 'flow-matching') {
+        return 'flow-matching';
+      }
+      if (singleView === 'ddim' || singleView === 'reverse-sde' || singleView === 'pf-ode') {
+        return singleView;
+      }
+      return 'ddpm';
+    }
+
+    /**
+     * Human-readable labels for the active context badge and Exit Comparison button.
+     */
+    _getViewDisplayInfo(viewMode) {
+      const singleNames = {
+        ddpm: { title: '02 • DDPM', short: 'DDPM' },
+        ddim: { title: '03 • DDIM', short: 'DDIM' },
+        'reverse-sde': { title: '04 • Reverse-Time SDE', short: 'Reverse-Time SDE' },
+        'pf-ode': { title: '05 • Probability Flow ODE', short: 'Probability Flow ODE' },
+        'fm-conditional': { title: '06 • Flow Matching', short: 'Flow Matching' },
+        'fm-ode': { title: '06 • Flow Matching', short: 'Flow Matching' }
+      };
+      const compNames = {
+        compare_ddpm_ddim: 'DDPM vs. DDIM',
+        compare_sde_ode: 'Reverse-Time SDE vs. Probability Flow ODE',
+        compare_ddpm_sde: 'DDPM vs. Reverse-Time SDE',
+        compare_ddim_ode: 'Deterministic DDIM (η=0) vs. Probability Flow ODE',
+        compare_ode_euler_heun: 'PF-ODE: Explicit Euler vs. Heun (RK2)',
+        compare_fm_cond_vs_ode: 'Flow Matching: Conditional Path vs. Marginal ODE',
+        compare_fm_vs_vp_ode: 'Flow Matching ODE vs. VP Probability Flow ODE',
+        compare_fm_euler_vs_heun: 'Flow Matching ODE: Explicit Euler vs. Heun (RK2)'
+      };
+
+      if (this._isComparisonView(viewMode)) {
+        const returnInfo = singleNames[this.state.lastSingleView] || singleNames.ddpm;
+        return {
+          isComparison: true,
+          tagText: 'SIDE-BY-SIDE',
+          titleText: compNames[viewMode] || 'Side-by-Side Comparison',
+          exitLabel: `← Exit to ${returnInfo.short}`
+        };
+      }
+
+      const info = singleNames[viewMode] || singleNames.ddpm;
+      return {
+        isComparison: false,
+        tagText: 'MODULE VIEW',
+        titleText: info.title,
+        exitLabel: 'Compare'
+      };
+    }
+
+    /**
+     * Synchronize all context-sensitive controls, labels, initialization indicators,
+     * vector field buttons, and resampling controls for the currently active viewMode.
      */
     _syncInitAndResampleControls() {
-      const isFM = this._isFlowMatchingView(this.state.viewMode);
+      const mode = this.state.viewMode;
+      const { leftKey, rightKey, isDual } = this._resolveActiveSamplers();
+      const activeKeys = isDual ? [leftKey, rightKey] : [leftKey];
+      const isFM = this._isFlowMatchingView(mode);
+      const isMixedFmVp = mode === 'compare_fm_vs_vp_ode';
+      const isStandaloneFM = mode === 'fm-conditional' || mode === 'fm-ode';
       const effMode = this._getEffectiveInitMode();
 
+      // 1. Active context indicator & Flow Matching–only submode switcher
+      const viewInfo = this._getViewDisplayInfo(mode);
+      if (this.dom.activeContextBadge) {
+        this.dom.activeContextBadge.classList.toggle('is-comparison', viewInfo.isComparison);
+      }
+      if (this.dom.contextModeTag) {
+        this.dom.contextModeTag.textContent = viewInfo.tagText;
+      }
+      if (this.dom.contextTitle) {
+        this.dom.contextTitle.textContent = viewInfo.titleText;
+      }
+      if (this.dom.fmSubmodeSwitcher) {
+        this.dom.fmSubmodeSwitcher.hidden = !isStandaloneFM;
+      }
+      if (this.dom.btnQuickCompare) {
+        this.dom.btnQuickCompare.classList.toggle('active', isDual);
+        this.dom.btnQuickCompare.textContent = viewInfo.exitLabel;
+      }
+
+      // 2. Telemetry strip: 4 cards in standalone mode, 5 cards in side-by-side comparison mode
+      if (this.dom.telemetryCardRight) {
+        this.dom.telemetryCardRight.hidden = !isDual;
+      }
+      if (this.dom.telemetryGrid) {
+        this.dom.telemetryGrid.classList.toggle('telemetry-grid-4', !isDual);
+      }
+
+      // 3. Context-sensitive ODE Numerical Solver selector
+      //    Visible ONLY when an adjustable ODE solver is active (not in Euler-vs-Heun fixed comparisons,
+      //    and not in DDPM / DDIM / Reverse-Time SDE / Conditional FM standalone views)
+      const hasAdjustableOdeSolver = [
+        'pf-ode',
+        'fm-ode',
+        'compare_sde_ode',
+        'compare_ddim_ode',
+        'compare_fm_cond_vs_ode',
+        'compare_fm_vs_vp_ode'
+      ].includes(mode);
+      if (this.dom.odeSolverGroup) {
+        this.dom.odeSolverGroup.hidden = !hasAdjustableOdeSolver;
+      }
+      if (this.dom.odeSolverLabel && hasAdjustableOdeSolver) {
+        if (mode === 'compare_fm_vs_vp_ode') {
+          this.dom.odeSolverLabel.textContent = 'ODE Numerical Solver (Both Panes)';
+        } else if (isFM) {
+          this.dom.odeSolverLabel.textContent = 'Flow Matching ODE Solver';
+        } else {
+          this.dom.odeSolverLabel.textContent = 'PF-ODE Numerical Solver';
+        }
+      }
+
+      // 4. Context-sensitive DDIM Stochasticity eta slider
+      //    Visible ONLY when adjustable DDIM is active ('ddim' or 'compare_ddpm_ddim')
+      const hasAdjustableDdimEta = activeKeys.includes('ddim');
+      if (this.dom.etaGroup) {
+        this.dom.etaGroup.hidden = !hasAdjustableDdimEta;
+      }
+
+      // 5. Context-sensitive Reverse Noise vs Paired Endpoint Resampling & Seed Inputs
+      const hasStochasticDiffusion =
+        activeKeys.includes('ddpm') ||
+        activeKeys.includes('reverse_sde') ||
+        activeKeys.includes('ddim');
+      const hasConditionalFM = activeKeys.includes('fm_conditional');
+
+      if (this.dom.teachingBoxReverseNoise) {
+        this.dom.teachingBoxReverseNoise.hidden = !hasStochasticDiffusion;
+      }
+      if (this.dom.teachingBoxFmEndpoints) {
+        this.dom.teachingBoxFmEndpoints.hidden = !hasConditionalFM;
+      }
+      if (this.dom.reverseSeedGroup) {
+        this.dom.reverseSeedGroup.hidden = !hasStochasticDiffusion;
+      }
+      if (this.dom.fmDataSeedGroup) {
+        this.dom.fmDataSeedGroup.hidden = !hasConditionalFM;
+      }
+      if (this.dom.dualSeedGrid) {
+        this.dom.dualSeedGrid.classList.toggle(
+          'single-seed',
+          !hasStochasticDiffusion && !hasConditionalFM
+        );
+      }
+      if (this.dom.initSeedLabel) {
+        this.dom.initSeedLabel.innerHTML = isFM
+          ? `Initial Seed (${GAI.viz.math.latexToHTML('Z')})`
+          : `Initial Seed (${GAI.viz.math.latexToHTML('X_N')})`;
+      }
+
+      // 6. Context-sensitive Conditional FM Paired Endpoints overlay checkbox
+      if (this.dom.chkFmEndpointsLabel) {
+        this.dom.chkFmEndpointsLabel.hidden = !hasConditionalFM;
+      }
+
+      // 7. Initialization distribution controls (fixed to Prior N(0, I_2) in Flow Matching views)
       this.dom.initModeButtons.forEach((btn) => {
         const btnMode = btn.getAttribute('data-rev-init-mode');
         const active = btnMode === effMode;
@@ -639,13 +875,57 @@
           : 'Marginal Equivalence';
       }
 
-      if (this.dom.teachingBoxReverseNoise && this.dom.teachingBoxFmEndpoints) {
-        this.dom.teachingBoxReverseNoise.hidden = isFM;
-        this.dom.teachingBoxFmEndpoints.hidden = !isFM;
+      // 8. Context-sensitive time/progress slider & playback labels
+      if (this.dom.progressLabel) {
+        this.dom.progressLabel.textContent = isFM ? 'Generation Progress' : 'Reverse Progress';
       }
-      if (this.dom.reverseSeedGroup && this.dom.fmDataSeedGroup) {
-        this.dom.reverseSeedGroup.hidden = isFM;
-        this.dom.fmDataSeedGroup.hidden = !isFM;
+      if (this.dom.btnStepForwardLabel) {
+        this.dom.btnStepForwardLabel.textContent = isFM ? '+1 Step →' : '+1 Reverse Step →';
+      }
+      if (this.dom.btnResetLabel) {
+        this.dom.btnResetLabel.innerHTML = isFM
+          ? `Reset (${GAI.viz.math.latexToHTML('\\tau = 0')})`
+          : `Reset (${GAI.viz.math.latexToHTML('t = 1')})`;
+      }
+      if (this.dom.sliderStartLabel && this.dom.sliderEndLabel) {
+        if (isMixedFmVp) {
+          this.dom.sliderStartLabel.innerHTML = `Initial Noise (${GAI.viz.math.latexToHTML('\\tau=0,\\ t=1')})`;
+          this.dom.sliderEndLabel.innerHTML = `Target Output (${GAI.viz.math.latexToHTML('\\tau=1,\\ t=0')})`;
+        } else if (isFM) {
+          this.dom.sliderStartLabel.innerHTML = `Initial Noise (${GAI.viz.math.latexToHTML('g=0,\\ \\tau=0')})`;
+          this.dom.sliderEndLabel.innerHTML = `Target Output (${GAI.viz.math.latexToHTML('g=N,\\ \\tau=1')})`;
+        } else {
+          this.dom.sliderStartLabel.innerHTML = `Initial State (${GAI.viz.math.latexToHTML('i=N,\\ t=1')})`;
+          this.dom.sliderEndLabel.innerHTML = `Final Output (${GAI.viz.math.latexToHTML('i=0,\\ t=0')})`;
+        }
+      }
+
+      // 9. Context-sensitive Vector Field buttons & automatic compatibility safeguard
+      const allowedVecFields = isFM
+        ? ['none', 'fm_velocity']
+        : ['none', 'score', 'sde_drift', 'ode_velocity'];
+      this.dom.vectorFieldButtons.forEach((btn) => {
+        const vf = btn.getAttribute('data-rev-vecfield');
+        btn.hidden = !allowedVecFields.includes(vf);
+        if (vf === 'fm_velocity') {
+          btn.innerHTML = isMixedFmVp
+            ? `${GAI.viz.math.latexToHTML('v_\\tau')} / ${GAI.viz.math.latexToHTML('v_{\\mathrm{ODE}}')}`
+            : `${GAI.viz.math.latexToHTML('v_\\tau')} (FM)`;
+        }
+      });
+
+      if (!allowedVecFields.includes(this.state.vectorFieldMode)) {
+        if (isFM && this.state.vectorFieldMode === 'ode_velocity') {
+          this.setVectorFieldMode('fm_velocity');
+        } else if (!isFM && this.state.vectorFieldMode === 'fm_velocity') {
+          this.setVectorFieldMode(
+            activeKeys.includes('ode_heun') || activeKeys.includes('ode_euler')
+              ? 'ode_velocity'
+              : 'none'
+          );
+        } else {
+          this.setVectorFieldMode('none');
+        }
       }
     }
 
@@ -837,6 +1117,11 @@
 
       if (!this._isComparisonView(nextMode)) {
         this.state.lastSingleView = nextMode;
+      } else {
+        const compMeta = this._getComparisonMeta(nextMode);
+        if (!compMeta.participating.includes(this.state.lastSingleView)) {
+          this.state.lastSingleView = compMeta.defaultSingle;
+        }
       }
 
       // Use N = 250 as a convincing default step count when entering continuous-time SDE/ODE/FM
@@ -878,18 +1163,13 @@
         btn.setAttribute('aria-pressed', String(active));
       });
 
-      if (this.dom.comparisonSelect && this._isComparisonView(nextMode)) {
-        this.dom.comparisonSelect.value = nextMode;
+      if (this.dom.comparisonSelect) {
+        this.dom.comparisonSelect.value = this._isComparisonView(nextMode)
+          ? nextMode
+          : this._getDefaultComparisonForView(nextMode);
       }
 
       const { leftKey, rightKey, isDual } = this._resolveActiveSamplers();
-
-      if (this.dom.btnQuickCompare) {
-        this.dom.btnQuickCompare.classList.toggle('active', isDual);
-        this.dom.btnQuickCompare.textContent = isDual
-          ? 'Exit Side-by-Side View'
-          : 'Compare Side-by-Side';
-      }
 
       if (isDual) {
         this.dom.stageContainer.className = 'rev-stage-grid dual-pane';
@@ -913,16 +1193,9 @@
       this._syncInitAndResampleControls();
 
       if (syncTopNav && GAI.app) {
-        let navId = 'ddpm';
-        if (nextMode === 'ddim' || nextMode === 'compare_ddim_ode') navId = 'ddim';
-        else if (
-          nextMode === 'reverse-sde' ||
-          nextMode === 'compare_sde_ode' ||
-          nextMode === 'compare_ddpm_sde'
-        )
-          navId = 'reverse-sde';
-        else if (nextMode === 'pf-ode' || nextMode === 'compare_ode_euler_heun') navId = 'pf-ode';
-        else if (isFMView) navId = 'flow-matching';
+        const navId = this._isComparisonView(nextMode)
+          ? this._getNavIdForSingleView(this.state.lastSingleView)
+          : this._getNavIdForSingleView(nextMode);
         GAI.app.syncNavHighlightOnly(navId);
       }
 

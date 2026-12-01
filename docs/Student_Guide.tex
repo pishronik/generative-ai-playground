@@ -201,21 +201,23 @@ For our centered symmetric mixtures ($\sum_{k=1}^K \mu_k = 0$), $v_0(y) = -y$ at
 % ============================================================================
 \section{Overview of Controls and Keyboard Shortcuts}
 
+The simulation control panel is \textbf{context-sensitive}: it displays only the parameters, solvers, vector fields, and resampling actions relevant to the active module or side-by-side comparison.
+
 \begin{center}
 \small
 \begin{tabular}{>{\bfseries}p{0.25\textwidth} p{0.70\textwidth}}
 \hline
 Control / Shortcut & Mathematical \& Interactive Function \\
 \hline
-Top Module Bar (01--06) & Switches between Module 01 (Forward Diffusion) and Modules 02--06 (DDPM, DDIM, Reverse-Time SDE, Probability Flow ODE, and Flow Matching). \\
-Side-by-Side Pair (1--8) & Launches any of the 8 synchronized dual-canvas comparisons sharing identical initial particles, target mixtures, time grids, and particle inspection. \\
+Top Module Bar (01--06) & Single primary navigation bar switching across Module 01 (Forward Diffusion) and Modules 02--06 (DDPM, DDIM, Reverse-Time SDE, Probability Flow ODE, and Flow Matching). In Module 06, a context-specific selector switches between \textbf{Conditional Interpolation} and \textbf{Marginal ODE Generation}. \\
+Side-by-Side Comparison & Defaults to the comparison most relevant to the active module and offers all 8 synchronized dual-canvas comparisons sharing identical initial particles, target mixtures, time grids, and particle inspection; click \textbf{Compare} / \textbf{$\leftarrow$ Exit} to toggle comparison mode. \\
 Integration Steps ($N$) & Sets grid resolution $N \in \{10, 20, 50, 100, 250, 500, 1000\}$ ($h = 1/N$). \\
-ODE Numerical Solver & Selects \textbf{Heun (RK2, 2 Evals/step)} or \textbf{Explicit Euler (1 Eval/step)} for both Probability Flow ODE (Module 05) and Flow Matching ODE (Module 06B). \\
-DDIM Stochasticity ($\eta$) & Continuously adjusts $\eta \in [0, 1]$ from deterministic ($\eta = 0$) to DDPM ($\eta = 1$). \\
-Resample Reverse Noise ($Z_i$) & In diffusion views, draws fresh step innovations $Z_i \sim \mathcal{N}(0, I_2)$ while holding initial particles $X_N$ fixed. Stochastic paths change; deterministic ODE/DDIM paths are invariant. \\
-Resample Paired Endpoints ($X$) & In Flow Matching views, draws fresh target endpoints $X^{(m)} \sim p_{\mathrm{data}}$ for Conditional FM while holding initial noise $Z^{(m)}$ fixed. Conditional paths change; Marginal FM-ODE trajectories are strictly invariant. \\
+ODE Numerical Solver & Shown in ODE views (Module 05, Module 06 Marginal ODE, and ODE comparisons); selects \textbf{Heun (RK2, 2 Evals/step)} or \textbf{Explicit Euler (1 Eval/step)}. \\
+DDIM Stochasticity ($\eta$) & Shown in DDIM views; continuously adjusts $\eta \in [0, 1]$ from deterministic ($\eta = 0$) to DDPM ($\eta = 1$). \\
+Resample Reverse Noise ($Z_i$) & Shown in stochastic diffusion views (DDPM, DDIM, Reverse-Time SDE); draws fresh step innovations $Z_i \sim \mathcal{N}(0, I_2)$ while holding initial particles $X_N$ fixed. Stochastic paths change; deterministic ODE/DDIM paths are invariant. \\
+Resample Paired Endpoints ($X$) & Shown in Conditional Flow Matching views; draws fresh target endpoints $X^{(m)} \sim p_{\mathrm{data}}$ while holding initial noise $Z^{(m)}$ fixed. Conditional paths change; Marginal FM-ODE trajectories are strictly invariant. \\
 Terminal Initialization ($t=1$) & In diffusion-only views, toggles between \textbf{Prior $\mathcal{N}(0, I_2)$} and \textbf{Exact $p_1(x_1)$}. In Flow Matching views, initialization at $\tau = 0$ is fixed to exact $\mathcal{N}(0, I_2)$. \\
-5-Way Vector Field Overlay & Overlays Stein score $s_t(x)$, Reverse SDE drift $b_{\mathrm{SDE}}(x, t)$, VP PF-ODE velocity $v_{\mathrm{ODE}}(x, t)$, or Flow Matching marginal velocity $v_\tau(y)$. \\
+Vector Field Overlay & Context-sensitive overlay showing relevant diffusion fields ($s_t(x)$, $b_{\mathrm{SDE}}(x, t)$, $v_{\mathrm{ODE}}(x, t)$) or Flow Matching marginal velocity $v_\tau(y)$. \\
 Particle Inspector & Hover or click any particle on either canvas to pin its full trajectory and inspect its coordinates, score/velocity vectors, and endpoint differences. \\
 \texttt{Space} / \texttt{R} / \texttt{$\leftarrow$, $\rightarrow$} / \texttt{P} & \texttt{Space}: Play/Pause; \texttt{R}: Reset to start; \texttt{$\leftarrow$/$\rightarrow$}: Single-step time (\texttt{Shift} for $5\times$ step); \texttt{P} or \texttt{F}: Toggle Fullscreen Classroom Presentation Mode. \\
 \hline
@@ -236,35 +238,35 @@ Particle Inspector & Hover or click any particle on either canvas to pin its ful
 
 \subsection*{Experiment 2: Stochastic DDPM vs.\ Deterministic DDIM ($\eta = 0$)}
 \begin{itemize}
-  \item \textbf{Procedure:} Open \textbf{02 DDPM}, choose \textbf{Side-by-Side Pair \#8 (\texttt{DDPM vs.\ DDIM})}, set $N = 100$ and $\eta = 0.00$, scrub to $t = 0$ ($i = 0$), and pin a particle. Click \textbf{Resample Reverse Noise ($Z_i$)} several times.
+  \item \textbf{Procedure:} Open \textbf{02 DDPM} and click \textbf{Compare} to enter the default \textbf{\texttt{DDPM vs.\ DDIM (Adjustable $\eta$)}} side-by-side view. Set $N = 100$ and $\eta = 0.00$, scrub to $t = 0$ ($i = 0$), and pin a particle. Click \textbf{Resample Reverse Noise ($Z_i$)} several times.
   \item \textbf{Expected Observation:} Every click generates a new jagged stochastic trajectory on the left canvas (DDPM), often landing in a different mixture mode, while the smooth deterministic DDIM ($\eta = 0$) trajectory on the right canvas does not move by a single pixel.
   \item \textbf{Conceptual Question:} Deterministic DDIM ($\eta = 0$) defines a deterministic map from initial noise $X_N$ to generated data $X_0$. How can a deterministic transformation without injected reverse noise still generate a multi-modal target distribution from a unimodal Gaussian prior?
 \end{itemize}
 
 \subsection*{Experiment 3: Continuous Interpolation of Stochasticity via DDIM $\eta \in [0, 1]$}
 \begin{itemize}
-  \item \textbf{Procedure:} Stay in \textbf{Side-by-Side Pair \#8 (\texttt{DDPM vs.\ DDIM})} at $t = 0$ ($N = 100$) with a particle pinned. Drag the \textbf{DDIM Stochasticity ($\eta$)} slider from $0.00$ to $0.50$ and finally to $1.00$ (or click the $\eta = 1.0$ preset chip).
+  \item \textbf{Procedure:} Stay in \textbf{\texttt{DDPM vs.\ DDIM (Adjustable $\eta$)}} at $t = 0$ ($N = 100$) with a particle pinned. Drag the \textbf{DDIM Stochasticity ($\eta$)} slider from $0.00$ to $0.50$ and finally to $1.00$ (or click the $\eta = 1.0$ preset chip).
   \item \textbf{Expected Observation:} As $\eta$ increases, the DDIM trajectory on the right canvas acquires increasing step-to-step fluctuations $\sigma_i = \eta\sqrt{\tilde{\beta}_i}$. At $\eta = 1.00$, the DDIM trajectory and final particle positions coincide bit-for-bit with DDPM ($\text{Mean L2 Diff} = 0.0000$ in the diagnostics table).
   \item \textbf{Conceptual Question:} Verify algebraically that substituting $\sigma_i = \sqrt{\tilde{\beta}_i}$ and $\hat{x}_0 = (x_i - \sqrt{1-\bar{\alpha}_i}\hat{\varepsilon})/\sqrt{\bar{\alpha}_i}$ into the DDIM update rule reduces the coefficient of $x_i$ to $1/\sqrt{\alpha_i}$ and the coefficient of $\hat{\varepsilon}$ to $-\beta_i / (\sqrt{\alpha_i}\sqrt{1-\bar{\alpha}_i})$.
 \end{itemize}
 
 \subsection*{Experiment 4: Reverse-Time SDE vs.\ Probability Flow ODE (Marginal Equivalence)}
 \begin{itemize}
-  \item \textbf{Procedure:} Select \textbf{Side-by-Side Pair \#4 (\texttt{Reverse-Time SDE vs.\ Probability Flow ODE})} at $N = 250$. Switch the \textbf{Vector Field Overlay} between $s_t$, $b_{\mathrm{SDE}}$, and $v_{\mathrm{ODE}}$ at $t \approx 0.15$. Toggle \textbf{Exact $p_1(x_1)$} initialization and check \textbf{Exact Analytical Marginal Sample (Amber Rings)}.
+  \item \textbf{Procedure:} Open \textbf{04 Reverse-Time SDE} and click \textbf{Compare} to enter \textbf{\texttt{Reverse-Time SDE vs.\ Probability Flow ODE}} at $N = 250$. Switch the \textbf{Vector Field Overlay} between $s_t$, $b_{\mathrm{SDE}}$, and $v_{\mathrm{ODE}}$ at $t \approx 0.15$. Toggle \textbf{Exact $p_1(x_1)$} initialization and check \textbf{Exact Analytical Marginal Sample (Amber Rings)}.
   \item \textbf{Expected Observation:} Both the stochastic SDE particle cloud and the deterministic PF-ODE particle cloud track the exact same time-evolving marginal distribution $p_t(x)$ and analytical variance curve $V(t)$, even though individual SDE paths are rough Brownian trajectories and PF-ODE paths are smooth deterministic integral curves.
   \item \textbf{Conceptual Question:} Where does the factor of $\frac{1}{2}$ in the Probability Flow ODE score coefficient ($-5 s_t(x)$ vs.\ $-10 s_t(x)$ in the Reverse-Time SDE) come from in the Fokker-Planck equation, and why do two processes with identical one-time marginals $p_t(x)$ have completely different two-time joint distributions $p(X_{t_1}, X_{t_2})$?
 \end{itemize}
 
 \subsection*{Experiment 5: Discretization Step Count $N$, Solver Order, and Low-Noise Stiffness}
 \begin{itemize}
-  \item \textbf{Procedure:} Select \textbf{Side-by-Side Pair \#7 (\texttt{PF-ODE: Explicit Euler vs.\ Heun RK2})}. Compare final-time outputs ($t = 0$) at $N = 10$, $N = 20$, $N = 50$, and $N = 250$, and open the \textbf{Final-Time Quantitative Diagnostics} table.
+  \item \textbf{Procedure:} Open \textbf{05 Probability Flow ODE} and click \textbf{Compare} to enter \textbf{\texttt{PF-ODE: Explicit Euler vs.\ Heun (RK2)}}. Compare final-time outputs ($t = 0$) at $N = 10$, $N = 20$, $N = 50$, and $N = 250$, and open the \textbf{Final-Time Quantitative Diagnostics} table.
   \item \textbf{Expected Observation:} Near $t \to 0$, $\sigma_t^2 \to \sigma_0^2 = 0.0625$, making the score gradient $\|s_t(x)\| \sim 1/\sigma_0^2 = 16$ stiff. At $N = 20$, Explicit Euler (1 NFE/step) exhibits broad mode spread ($\hat{\sigma}_{\text{within}} \approx 0.529$), whereas Heun RK2 (2 NFE/step, second-order $\mathcal{O}(h^2)$) already concentrates tightly around the modes; by $N = 50\text{--}250$, Heun recovers $\hat{\sigma}_{\text{within}} \approx 0.245\text{--}0.248$ vs.\ exact $\sigma_0 = 0.250$. At extremely coarse $N = 10$ ($h = 0.1$), Heun's Stage 2 evaluation at $t = 0$ exceeds the explicit stability boundary on outlier particles, which the canvas transparently reports in the viewport note without silent clipping.
   \item \textbf{Conceptual Question:} If you have a fixed computational budget of $100$ score evaluations (NFE) per particle, is it more accurate to run Explicit Euler with $N = 100$ steps or Heun RK2 with $N = 50$ steps? Check your prediction using the Quantitative Diagnostics table!
 \end{itemize}
 
 \subsection*{Experiment 6: Conditional Interpolation vs.\ Marginal Flow Matching ODE (Module 06)}
 \begin{itemize}
-  \item \textbf{Procedure:} Select \textbf{Side-by-Side Pair \#1 (\texttt{Flow Matching: Conditional Path vs.\ Marginal ODE})} at $N = 250$. Check \textbf{Show Paired Endpoints ($Z, X$ in Conditional FM)}, enable the \textbf{$v_\tau$ (FM) Vector Field Overlay}, scrub to $\tau = 0.50$, and pin a particle. Then click \textbf{Resample Paired Data Endpoints ($X$)}.
+  \item \textbf{Procedure:} Open \textbf{06 Flow Matching} and click \textbf{Compare} to enter \textbf{\texttt{Flow Matching: Conditional Path vs.\ Marginal ODE}} at $N = 250$. Check \textbf{Show Paired Endpoints ($Z, X$ in Conditional FM)}, enable the \textbf{$v_\tau$ (FM) Vector Field Overlay}, scrub to $\tau = 0.50$, and pin a particle. Then click \textbf{Resample Paired Data Endpoints ($X$)}.
   \item \textbf{Expected Observation:} On the left canvas (\textbf{06A Conditional FM}), each particle moves along a straight line $Y_\tau = (1-\tau)Z + \tau X$ with constant velocity $U = X - Z$, and paths from different pairs cross one another. On the right canvas (\textbf{06B Marginal FM-ODE}), particles start at the same $Z$ without target labels and follow $v_\tau(y) = \mathbb{E}[X - Z \mid Y_\tau = y]$, producing non-crossing curved trajectories that initially move inward ($v_0(y) = -y$) before curving into the nearest mode. Clicking \textbf{Resample Paired Data Endpoints ($X$)} re-pairs the straight lines on the left while leaving the Marginal FM-ODE trajectories on the right completely unchanged!
   \item \textbf{Conceptual Question:} Why must integral trajectories of a deterministic, single-valued ODE velocity field $v_\tau(y)$ never cross at the same time $\tau$, and why does averaging intersecting straight conditional paths produce curved marginal ODE trajectories?
 \end{itemize}
@@ -277,7 +279,7 @@ Particle Inspector & Hover or click any particle on either canvas to pin its ful
 
 \subsection*{Experiment 7: Flow Matching ODE vs.\ Variance-Preserving Probability Flow ODE}
 \begin{itemize}
-  \item \textbf{Procedure:} Select \textbf{Side-by-Side Pair \#2 (\texttt{Flow Matching ODE vs.\ VP Probability Flow ODE})}. Scrub slowly from $\tau = 0$ ($t_{\mathrm{diff}} = 1$) to $\tau = 1$ ($t_{\mathrm{diff}} = 0$) at $N = 250$, then compare both at coarse step counts $N = 10$ and $N = 20$.
+  \item \textbf{Procedure:} From the \textbf{Side-by-Side} dropdown, select \textbf{\texttt{Flow Matching ODE vs.\ VP Probability Flow ODE}}. Scrub slowly from $\tau = 0$ ($t_{\mathrm{diff}} = 1$) to $\tau = 1$ ($t_{\mathrm{diff}} = 0$) at $N = 250$, then compare both at coarse step counts $N = 10$ and $N = 20$.
   \item \textbf{Expected Observation:} Both deterministic ODE flows start from the exact same standard Gaussian particles $Z \sim \mathcal{N}(0, I_2)$ and converge to the same target mixture at $\tau = 1$. However, Flow Matching separates component means linearly ($\tau\mu_k$) with quadratic variance $V_{\mathrm{FM}}(\tau) = (1-\tau)^2 + \tau^2(\sigma_0^2 + R^2/2)$, whereas the VP schedule $\bar{\alpha}(t) = e^{-10t}$ compresses mode separation into late generation times ($\tau \in [0.85, 1.0]$). Consequently, at coarse step counts ($N = 10$ or $20$), Flow Matching Heun already achieves $\hat{\sigma}_{\text{within}} \approx 0.250\text{--}0.255$ on this benchmark.
   \item \textbf{Conceptual Question:} Even when the target distribution is the standard normal distribution itself ($X \sim \mathcal{N}(0, I_2)$, $\mu = 0, \sigma = 1$), what is the variance $q_\tau = (1-\tau)^2 + \tau^2$ of the independent linear interpolation $Y_\tau = (1-\tau)Z + \tau X$ at $\tau = 0.5$, and why does the resulting marginal ODE trajectory contract to $Y_{0.5} = \frac{1}{\sqrt{2}}z$ before expanding back to $Y_1 = z$?
 \end{itemize}
